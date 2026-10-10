@@ -1,0 +1,425 @@
+# Indonesian for HushPinterest: the English key, a tab, the translation. One row per string.
+# After editing, run python scripts/gen-l10n.py from the repository root.
+%1$d item in that file isn't a setting this version of HushPinterest knows, so it'll be left out.	%1$d item dalam file itu bukan pengaturan yang dikenali versi HushPinterest ini, jadi tidak akan disertakan.
+%1$d items in that file aren't settings this version of HushPinterest knows, so they'll be left out.	%1$d item dalam file itu bukan pengaturan yang dikenali versi HushPinterest ini, jadi tidak akan disertakan.
+%1$d switch will change.	%1$d sakelar akan berubah.
+%1$d switches will change.	%1$d sakelar akan berubah.
+%1$s. It was set when you patched, so Pause can't turn it off. To rule it out, patch again and leave out that patch.	%1$s. Ini diatur saat Anda menambal, jadi Jeda tidak dapat mematikannya. Untuk memastikan bukan ini penyebabnya, tambal ulang tanpa tambalan yang tertera dalam kurung setelahnya.
+%1$s. They were set when you patched, so Pause can't turn them off. To rule one out, patch again and leave out the patch in brackets after it.	%1$s. Ini diatur saat Anda menambal, jadi Jeda tidak dapat mematikannya. Untuk memastikan bukan ini penyebabnya, tambal ulang tanpa tambalan yang tertera dalam kurung setelahnya.
+A diagnostic report is already being saved.	Sudah ada laporan diagnostik yang sedang disimpan.
+A file named %1$s in %2$s paused HushPinterest.	File bernama %1$s di %2$s menjeda HushPinterest.
+About	Tentang
+Android 11 and older don't say which links open here. Tap to open this app's settings, then Open by default.	Android 11 dan versi sebelumnya tidak memberi tahu tautan mana yang terbuka di sini. Ketuk untuk membuka pengaturan aplikasi ini, lalu Buka secara default.
+Back	Kembali
+Cancel	Batal
+Clear diagnostic data	Hapus data diagnostik
+Copy quick report	Salin laporan singkat
+Couldn't import the settings, and couldn't put back the ones you had. Check the switches on this screen.	Pengaturan tidak dapat diimpor, dan pengaturan sebelumnya tidak dapat dikembalikan. Periksa sakelar di layar ini.
+Couldn't import the settings. Nothing was changed.	Pengaturan tidak dapat diimpor. Tidak ada yang diubah.
+Couldn't open that file. Nothing was changed.	File itu tidak dapat dibuka. Tidak ada yang diubah.
+Couldn't open the file picker. Try again.	Pemilih file tidak dapat dibuka. Coba lagi.
+Couldn't put back the diagnostic data. Try again.	Data diagnostik tidak dapat dikembalikan. Coba lagi.
+Couldn't save the settings file. Try again.	File pengaturan tidak dapat disimpan. Coba lagi.
+Couldn't start that. Try again in a moment.	Tidak dapat dimulai. Coba lagi dalam beberapa saat.
+Couldn't start the report export. Try again shortly.	Ekspor laporan tidak dapat dimulai. Coba lagi dalam beberapa saat.
+Couldn't turn HushPinterest back on. Try again.	HushPinterest tidak dapat diaktifkan lagi. Coba lagi.
+Debug logging	Pencatatan debug
+Diagnostic data cleared. Tap again to put it back.	Data diagnostik dihapus. Ketuk lagi untuk mengembalikannya.
+Diagnostic data put back.	Data diagnostik dikembalikan.
+Diagnostic report copied to the clipboard.	Laporan diagnostik disalin ke papan klip.
+Clears the saved log and patch check results that a report would include.	Menghapus log tersimpan dan hasil pemeriksaan patch yang akan dimuat dalam laporan.
+Every switch but Debug logging acts as if it were off, and what was set when you patched stays in. Your settings stay as they are.	Semua sakelar kecuali Pencatatan debug dianggap nonaktif, dan yang diatur saat Anda menambal tetap aktif. Pengaturan Anda tetap seperti semula.
+Export diagnostic report	Ekspor laporan diagnostik
+Export settings	Ekspor pengaturan
+Turns off every HushPinterest switch except Debug logging the next time Pinterest starts. What you chose when you patched stays, and your choices are saved.	Mematikan semua sakelar HushPinterest kecuali Pencatatan debug saat Pinterest dibuka berikutnya. Yang Anda pilih saat menambal tetap berlaku, dan pilihan Anda tersimpan.
+Hide ads	Sembunyikan iklan
+Links, updates, backup and more	Tautan, pembaruan, cadangan, dan lainnya
+Save your switches to a file. They cover all the accounts in this Pinterest app. Pause and Debug logging aren't included, and neither is the release check.	Simpan sakelar Anda ke sebuah file. Sakelar ini mencakup semua akun di aplikasi Pinterest ini. Jeda dan Pencatatan debug tidak disertakan, begitu pula pemeriksaan rilis.
+Settings exported. The app holding the file wouldn't let HushPinterest read it back, so it wasn't checked.	Pengaturan diekspor. Aplikasi yang menyimpan file itu tidak mengizinkan HushPinterest membacanya kembali, jadi file itu tidak diperiksa.
+The app holding that file is taking too long, so HushPinterest stopped waiting. Nothing was changed.	Aplikasi yang menyimpan file itu terlalu lama, jadi HushPinterest berhenti menunggu. Tidak ada yang diubah.
+The app holding the last settings file still hasn't answered. Try again later.	Aplikasi yang menyimpan file pengaturan terakhir masih belum merespons. Coba lagi nanti.
+The app holding the settings file is taking too long, so HushPinterest stopped waiting. That app may still finish saving it, so check the file before you rely on it.	Aplikasi yang menyimpan file pengaturan terlalu lama, jadi HushPinterest berhenti menunggu. Aplikasi itu mungkin masih menyelesaikan penyimpanannya, jadi periksa file itu sebelum mengandalkannya.
+The file %1$s couldn't be removed. Delete it from %2$s, then tap Resume again.	File %1$s tidak dapat dihapus. Hapus file itu dari %2$s, lalu ketuk Lanjutkan lagi.
+The settings file was saved, but it doesn't read back as what was written. Save it again as a new file.	File pengaturan sudah disimpan, tetapi isinya saat dibaca kembali tidak sama dengan yang ditulis. Simpan lagi sebagai file baru.
+Until you resume, every switch but Debug logging acts as if it were off. Changes made when you patched stay in.	Sampai Anda melanjutkan, semua sakelar kecuali Pencatatan debug dianggap nonaktif. Yang diatur saat Anda menambal tetap aktif.
+Full report saved to %1$s	Laporan lengkap disimpan ke %1$s
+GPL-3.0, with the notices of the projects this is built on	GPL-3.0, beserta pemberitahuan dari proyek yang menjadi dasarnya
+HushPinterest is on	HushPinterest aktif
+HushPinterest is paused	HushPinterest dijeda
+HushPinterest settings	Pengaturan HushPinterest
+HushPinterest settings couldn't open	Pengaturan HushPinterest tidak dapat dibuka
+Import	Impor
+Import settings	Impor pengaturan
+Importing settings	Mengimpor pengaturan
+Licenses	Lisensi
+Links	Tautan
+OK	Oke
+Pause HushPinterest	Jeda HushPinterest
+Reading the settings file	Membaca file pengaturan
+Retry	Coba lagi
+Save full report	Simpan laporan lengkap
+# The release check: its switch and Check now row under Updates, the status card's line about a newer release, and what a failed try says.
+Check for new HushPinterest releases	Periksa rilis HushPinterest baru
+Once a day, when Pinterest starts, checks GitHub for a newer HushPinterest and tells you at the top of these settings. Nothing is downloaded.	Sekali sehari, saat Pinterest dibuka, memeriksa GitHub untuk HushPinterest yang lebih baru dan memberi tahu Anda di bagian atas setelan ini. Tidak ada yang diunduh.
+Check now	Periksa sekarang
+Asks GitHub for the newest release right now, even with the switch above off.	Menanyakan rilis terbaru ke GitHub sekarang juga, meski sakelar di atas mati.
+Checking GitHub now.	Sedang memeriksa GitHub.
+HushPinterest %1$s is out. Update it in Morphe Manager.	HushPinterest %1$s sudah dirilis. Perbarui di Morphe Manager.
+You have the newest HushPinterest release.	Anda sudah memakai rilis HushPinterest terbaru.
+The newest HushPinterest release is %1$s.	Rilis HushPinterest terbaru adalah %1$s.
+Couldn't reach GitHub. Try again later.	GitHub tidak dapat dihubungi. Coba lagi nanti.
+GitHub is turning away checks from this network for now. Try again later.	GitHub sedang menolak pemeriksaan dari jaringan ini. Coba lagi nanti.
+GitHub sent back something HushPinterest couldn't read. Try again later.	GitHub mengirim sesuatu yang tidak bisa dibaca HushPinterest. Coba lagi nanti.
+Saving the settings file	Menyimpan file pengaturan
+Set when you patched	Diatur saat Anda menambal
+Settings couldn't open	Pengaturan tidak dapat dibuka
+Settings couldn't refresh completely. Reopen settings and try again.	Pengaturan tidak dapat dimuat ulang sepenuhnya. Buka kembali pengaturan lalu coba lagi.
+Settings exported.	Pengaturan diekspor.
+Settings imported. %1$d switch changed.	Pengaturan diimpor. %1$d sakelar berubah.
+Settings imported. %1$d switches changed.	Pengaturan diimpor. %1$d sakelar berubah.
+Source code and issues	Kode sumber dan laporan masalah
+Stays in while paused	Tetap aktif saat dijeda
+Tap to turn it back on.	Ketuk untuk mengaktifkan HushPinterest lagi.
+That file is too large to be a settings file. Nothing was changed.	File itu terlalu besar untuk sebuah file pengaturan. Tidak ada yang diubah.
+That file isn't readable text, so it may have been damaged on the way. Nothing was changed.	File itu bukan teks yang dapat dibaca, jadi mungkin rusak saat ditransfer. Tidak ada yang diubah.
+That file lists a setting twice, so there's no telling which value to use. Nothing was changed.	File itu mencantumkan satu pengaturan dua kali, jadi tidak jelas nilai mana yang harus dipakai. Tidak ada yang diubah.
+That isn't a HushPinterest settings file. Nothing was changed.	Itu bukan file pengaturan HushPinterest. Tidak ada yang diubah.
+That settings file holds a value HushPinterest can't read. Nothing was changed.	File pengaturan itu memuat nilai yang tidak dapat dibaca HushPinterest. Tidak ada yang diubah.
+That settings file is damaged or only partly downloaded. Nothing was changed.	File pengaturan itu rusak atau hanya terunduh sebagian. Tidak ada yang diubah.
+That settings file was written by a newer HushPinterest than this one. Nothing was changed.	File pengaturan itu dibuat oleh versi HushPinterest yang lebih baru daripada versi ini. Tidak ada yang diubah.
+The diagnostic report couldn't be saved yet. Try again in a moment.	Laporan diagnostik belum dapat disimpan. Coba lagi dalam beberapa saat.
+The diagnostic report couldn't be saved. Try again.	Laporan diagnostik tidak dapat disimpan. Coba lagi.
+The file %1$s couldn't be removed. Delete it from %2$s to turn HushPinterest back on.	File %1$s tidak dapat dihapus. Hapus file itu dari %2$s untuk mengaktifkan HushPinterest lagi.
+The setting couldn't finish updating. Its saved value is shown.	Pengaturan ini tidak dapat selesai diperbarui. Nilai yang tersimpan ditampilkan.
+There's no diagnostic data to clear.	Tidak ada data diagnostik yang dapat dihapus.
+There's no diagnostic data to put back.	Tidak ada data diagnostik yang dapat dikembalikan.
+This phone has no file picker, so there's no way to choose a file here.	Ponsel ini tidak memiliki pemilih file, jadi file tidak dapat dipilih di sini.
+Version	Versi
+Record patch activity and show errors for a bug report. Leave off during normal use.	Catat aktivitas patch dan tampilkan kesalahan untuk laporan bug. Matikan saat penggunaan biasa.
+You paused HushPinterest.	Anda menjeda HushPinterest.
+Your switches already match that file, so nothing will change.	Sakelar Anda sudah sesuai dengan file itu, jadi tidak ada yang akan berubah.
+Copy a short report to the clipboard.	Salin laporan singkat ke papan klip.
+Settings imported.	Pengaturan diimpor.
+No app on this phone can open the link. The address is %1$s.	Tidak ada aplikasi di ponsel ini yang dapat membuka tautan ini. Alamatnya %1$s.
+Pause, backup and diagnostics	Jeda, cadangan, dan diagnostik
+Updates	Pembaruan
+Jump to a section	Lompat ke bagian
+Go straight to one group of settings. Back returns to where you were.	Langsung ke satu kelompok setelan. Kembali membawamu ke tempat semula.
+Browse settings	Jelajahi pengaturan
+More settings	Pengaturan lainnya
+# context: title of the last row on the settings home page; a tap opens the maintainer's Ko-fi page in a browser
+Support HushPinterest	Dukung HushPinterest
+# context: that row's summary; Ko-fi is a tipping site's name and stays as it is
+Buy me a coffee on Ko-fi	Traktir aku secangkir kopi di Ko-fi
+No matching settings	Tidak ada pengaturan yang cocok
+%1$d setting found	%1$d pengaturan ditemukan
+%1$d settings found	%1$d pengaturan ditemukan
+Try a different word or clear the search.	Coba kata lain atau hapus pencarian.
+Search settings	Cari pengaturan
+Clear search	Hapus pencarian
+Your switches are working.	Sakelar Anda aktif.
+Pause	Jeda
+Resume	Lanjutkan
+Undo	Urungkan
+
+# context: Links section, the Supported links row. It reads Android's own per-app selection of Pinterest's web addresses (Android 12 and later) and opens Android's Open by default page for this app. Use the phone's own names for Open supported links, Open by default and App info.
+Supported links	Tautan yang didukung
+Opening supported links is off for this app in Android's settings. Tap to turn it on.	“Buka link yang didukung” nonaktif untuk aplikasi ini di pengaturan Android. Ketuk untuk mengaktifkannya.
+Android didn't say which links open here. Tap to check in Android's settings.	Android tidak memberi tahu tautan mana yang terbuka di sini. Ketuk untuk memeriksanya di pengaturan Android.
+Selecting links by hand	Memilih tautan secara manual
+
+A change here applies after Pinterest restarts.	Perubahan di sini berlaku setelah Pinterest dimulai ulang.
+Android verified this app for Pinterest's web addresses, so their links open here.	Android telah memverifikasi aplikasi ini untuk alamat web Pinterest, jadi tautannya terbuka di sini.
+Android's settings for this app didn't open. Open App info from Pinterest's icon, then Open by default.	Pengaturan Android untuk aplikasi ini tidak terbuka. Buka Info aplikasi dari ikon Pinterest, lalu Buka secara default.
+HushPinterest %1$s on Pinterest %2$s	HushPinterest %1$s di Pinterest %2$s
+HushPinterest %1$s supports Pinterest %2$s.	HushPinterest %1$s mendukung Pinterest %2$s.
+HushPinterest pauses when Pinterest restarts.	HushPinterest dijeda saat Pinterest dimulai ulang.
+HushPinterest turns back on when Pinterest restarts.	HushPinterest aktif lagi saat Pinterest dimulai ulang.
+It supports Pinterest %1$s.	Rilis ini mendukung Pinterest %1$s.
+None of Pinterest's web addresses are selected for this app, so their links open elsewhere. Tap to select them in Android's settings.	Tidak ada alamat web Pinterest yang dipilih untuk aplikasi ini, jadi tautannya terbuka di tempat lain. Ketuk untuk memilihnya di pengaturan Android.
+Only some of Pinterest's web addresses are selected for this app, and links to the rest open elsewhere. Tap to select them in Android's settings.	Hanya sebagian alamat web Pinterest yang dipilih untuk aplikasi ini, dan tautan ke alamat lainnya terbuka di tempat lain. Ketuk untuk memilihnya di pengaturan Android.
+Saved. Restart Pinterest to apply this change.	Tersimpan. Mulai ulang Pinterest untuk menerapkan perubahan ini.
+# context: Immutable hook coverage shown when a patch has missing targets.
+This build doesn't include the parts that handle %1$s.	Build ini tidak menyertakan bagian yang menangani %1$s.
+This build handles %1$s. It's missing the parts for %2$s.	Build ini menangani %1$s. Bagian untuk %2$s tidak ada.
+Pinterest crashed or froze within a minute of starting three times in a row, so HushPinterest paused itself.	Pinterest berhenti mendadak atau macet dalam satu menit setelah dibuka, tiga kali berturut-turut, jadi HushPinterest menjeda dirinya sendiri.
+Pinterest's web addresses are selected for this app in Android's settings, so their links open here.	Alamat web Pinterest dipilih untuk aplikasi ini di pengaturan Android, jadi tautannya terbuka di sini.
+Try again, or go back to Pinterest.	Coba lagi, atau kembali ke Pinterest.
+Release notes	Catatan rilis
+Read HushPinterest releases on GitHub. Nothing is downloaded here.	Baca rilis HushPinterest di GitHub. Tidak ada yang diunduh di sini.
+Update instructions	Petunjuk pembaruan
+Open the installation steps on GitHub.	Buka langkah pemasangan di GitHub.
+Your choices are saved. Tap Resume, then restart Pinterest.	Pilihan Anda tersimpan. Ketuk Lanjutkan, lalu mulai ulang Pinterest.
+No HushPinterest release is out yet.	Belum ada rilis HushPinterest.
+Accounts	Akun
+Every switch here applies to all the accounts in this Pinterest app, not only the one you have open.	Setiap sakelar di sini berlaku untuk semua akun di aplikasi Pinterest ini, bukan hanya akun yang sedang Anda buka.
+AI-labeled pins	Pin berlabel AI
+AI-labeled pins in lists	pin berlabel AI di daftar
+Android sends pinterest.com and pin.it links to a patched Pinterest only after you select those addresses for it. Selecting them sends their links here. Your other link settings stay as they are.	Android mengirim tautan pinterest.com dan pin.it ke Pinterest yang ditambal hanya setelah Anda memilih alamat itu untuknya. Memilihnya mengarahkan tautannya ke sini. Pengaturan tautan Anda yang lain tidak berubah.
+Feed	Umpan
+Hide AI-labeled pins	Sembunyikan pin berlabel AI
+Removes pins that Pinterest labels as made or changed with AI from the same places. AI images without the label still show.	Menghapus pin yang diberi label Pinterest sebagai buatan atau hasil ubahan AI dari tempat yang sama. Gambar AI tanpa label tetap muncul.
+Promoted and AI-labeled pins	Pin promosi dan pin berlabel AI
+Promoted pins	Pin promosi
+Removes promoted pins from your home feed, search, related pins and boards, and hides panels that only hold ads.	Menghapus pin promosi dari beranda, pencarian, pin terkait, dan papan Anda, serta menyembunyikan panel yang hanya berisi iklan.
+ad-only views	tampilan khusus iklan
+Google ad SDK start	memulai SDK iklan Google
+promoted pins in lists	pin promosi di daftar
+Privacy	Privasi
+Pin actions	Tindakan Pin
+Interface	Antarmuka
+Hide shopping and product pins	Sembunyikan belanja dan Pin produk
+Hides shoppable pins, shopping stories and featured boards.	Menyembunyikan pin yang bisa dibeli, cerita belanja, dan papan unggulan.
+Disable analytics	Nonaktifkan analitik
+Stops Pinterest from sending usage reports and running its analytics tasks. Google's analytics collection stays off until you patch again without Disable analytics.	Menghentikan Pinterest mengirim laporan penggunaan dan menjalankan tugas analitiknya. Pengumpulan analitik Google tetap mati sampai Anda menambal ulang tanpa Disable analytics.
+Firebase and Google Analytics collection is turned off	Pengumpulan data Firebase dan Google Analytics dinonaktifkan
+Analytics launch tasks	Tugas awal analitik
+Analytics uploads	Pengiriman data analitik
+Strip link tracking	Hapus pelacakan tautan
+Removes tracking tags from links you copy or share. Short pin.it links stay as Pinterest made them unless Plain pin links is on.	Menghapus tag pelacakan dari tautan yang Anda salin atau bagikan. Tautan pendek pin.it tetap seperti buatan Pinterest, kecuali Tautan pin biasa aktif.
+Plain pin links	Tautan pin biasa
+Copied and shared pin.it links become the pin's own pinterest.com link, so they don't say who shared them. Pin links from Pinterest's country sites become that same link too. When HushPinterest doesn't know the pin yet, a copied link is checked with Pinterest in the background and swapped in a moment later.	Tautan pin.it yang disalin dan dibagikan menjadi tautan pinterest.com milik pin itu sendiri, sehingga tidak menunjukkan siapa yang membagikannya. Tautan pin dari situs Pinterest untuk tiap negara juga menjadi tautan yang sama. Jika HushPinterest belum mengenal pin tersebut, tautan yang disalin diperiksa ke Pinterest di latar belakang lalu diganti sesaat kemudian.
+Hide advertising ID	Sembunyikan ID iklan
+Block Store browser ID	ID browser di Block Store
+Pinterest sees an empty advertising ID with ad tracking limited, as if you deleted your ad ID in Android settings. Pinterest also stops keeping its browser ID in Google's Block Store, where it would outlast a reinstall.	Pinterest melihat ID iklan kosong dengan pelacakan iklan dibatasi, seolah Anda menghapus ID iklan di setelan Android. Pinterest juga berhenti menyimpan ID browser miliknya di Block Store Google, tempat ID itu akan tetap ada walau aplikasi dipasang ulang.
+Remove ad tracking permissions	Hapus izin pelacakan iklan
+Pinterest can no longer use Google's ad ID permission or Android's ad services. This was set when you patched. Patch again without it to bring them back.	Pinterest tidak lagi bisa memakai izin ID iklan Google atau layanan iklan Android. Ini diatur saat Anda menambal. Tambal ulang tanpanya untuk mengembalikannya.
+Pinterest's access to the ad ID and Android's ad services is removed	akses Pinterest ke ID iklan dan layanan iklan Android dihapus
+Spoof signature for Google sign-in	Palsukan tanda tangan untuk login Google
+Tells Android this is the original Pinterest, so Google sign-in can work with microG-RE or the XSpoofSignatures module. Stock Google Play services ignores it. This was set when you patched. Patch again without it to take it out.	Memberi tahu Android bahwa ini Pinterest asli, agar masuk dengan Google bisa berfungsi dengan microG-RE atau modul XSpoofSignatures. Google Play services biasa mengabaikannya. Ini diatur saat Anda menambal. Tambal ulang tanpanya untuk menghapusnya.
+Pinterest's original signature is added to the app	Tanda tangan asli Pinterest ditambahkan ke aplikasi
+Download pins	Unduh Pin
+Open links in your browser	Buka tautan di browser Anda
+Open pin Visit links and profile websites in your browser.	Buka tautan Kunjungi Pin dan situs web profil di browser Anda.
+System share sheet	Menu berbagi sistem
+Sharing a pin link opens Android's own share menu.	Membagikan tautan pin membuka menu bagikan bawaan Android.
+No screenshot share menu	Matikan menu berbagi tangkapan layar
+Hide search history	Sembunyikan riwayat pencarian
+Hide navigation buttons	Sembunyikan tombol navigasi
+Hide Create button	Sembunyikan tombol Buat
+Hide Notifications button	Sembunyikan tombol Notifikasi
+Hide Search button	Sembunyikan tombol Cari
+Hide header buttons	Sembunyikan tombol header
+Filter pin menu	Filter menu Pin
+Hide collage menu items	Sembunyikan opsi kolase
+Hide Search image menu item	Sembunyikan opsi Cari gambar
+Hide Promote pin menu item	Sembunyikan opsi Promosikan Pin
+Hide comments	Sembunyikan komentar
+Hide topic suggestions	Sembunyikan saran topik
+Quiet email reminders	Sembunyikan pengingat email
+Hide survey prompts	Sembunyikan ajakan survei
+Disable update nag	Sembunyikan pemberitahuan pembaruan
+Download pin	Unduh Pin
+Share pin	Bagikan Pin
+Open pin link	Buka tautan Pin
+Download started. Check Downloads.	Unduhan dimulai. Periksa Unduhan.
+Download started. Check %s.	Unduhan dimulai. Periksa %s.
+Couldn't save this pin.	Pin ini tidak dapat disimpan.
+Queued	Dalam antrean
+Downloading	Mengunduh
+Paused	Dijeda
+Failed	Gagal
+Completed	Selesai
+Missing	Tidak ditemukan
+Unavailable	Tidak tersedia
+Android will retry the download.	Android akan mencoba mengunduh lagi.
+Waiting for a network connection.	Menunggu koneksi jaringan.
+Waiting for Wi-Fi.	Menunggu Wi-Fi.
+Paused by Android.	Dijeda oleh Android.
+Not enough storage.	Ruang penyimpanan tidak cukup.
+Download storage is unavailable.	Penyimpanan unduhan tidak tersedia.
+The file already exists.	File sudah ada.
+Android couldn't resume the download.	Android tidak dapat melanjutkan unduhan.
+The download server couldn't complete the request.	Server unduhan tidak dapat menyelesaikan permintaan.
+Android couldn't save the file.	Android tidak dapat menyimpan file.
+Download failed.	Unduhan gagal.
+Check Downloads for the saved file.	Periksa file yang disimpan di Unduhan.
+Saved in %s.	Disimpan di %s.
+Android no longer has this request. Check Downloads before saving again.	Android tidak lagi memiliki permintaan ini. Periksa Unduhan sebelum menyimpan lagi.
+Android no longer has this request. Check %s before saving again.	Android tidak lagi memiliki permintaan ini. Periksa %s sebelum menyimpan lagi.
+Couldn't check Downloads. Try again.	Tidak dapat memeriksa Unduhan. Coba lagi.
+Resume HushPinterest and turn on Download pins to retry.	Lanjutkan HushPinterest dan aktifkan Unduh pin untuk mencoba lagi.
+Open the pin again to get a fresh download link.	Buka pin lagi untuk mendapatkan tautan unduhan baru.
+This request can't be retried. Check Downloads or open the pin again.	Permintaan ini tidak dapat dicoba lagi. Periksa Unduhan atau buka pin lagi.
+This request can't be retried. Check %s or open the pin again.	Permintaan ini tidak dapat dicoba lagi. Periksa %s atau buka pin lagi.
+Download started, but its history couldn't be saved. Check Downloads.	Unduhan dimulai, tetapi riwayatnya tidak dapat disimpan. Periksa Unduhan.
+Download started, but its history couldn't be saved. Check %s.	Unduhan dimulai, tetapi riwayatnya tidak dapat disimpan. Periksa %s.
+History removed. Files and active downloads were kept.	Riwayat dihapus. File dan unduhan aktif tetap disimpan.
+Couldn't remove this history entry. Try again.	Tidak dapat menghapus entri riwayat ini. Coba lagi.
+Couldn't open Downloads.	Tidak dapat membuka Unduhan.
+Couldn't open this pin.	Tidak dapat membuka pin ini.
+Download history	Riwayat unduhan
+Check recent downloads started by HushPinterest.	Periksa unduhan terbaru yang dimulai oleh HushPinterest.
+Checking download history...	Memeriksa riwayat unduhan...
+Only the 32 most recent HushPinterest requests are listed. Manage active downloads in Downloads.	Hanya 32 permintaan HushPinterest terbaru yang ditampilkan. Kelola unduhan aktif di Unduhan.
+No HushPinterest downloads in this history.	Tidak ada unduhan HushPinterest dalam riwayat ini.
+Pin %s	Pin %s
+Retry download	Coba unduh lagi
+Starts a new download. Android manages it.	Memulai unduhan baru. Android mengelolanya.
+Open pin	Buka pin
+Set as wallpaper	Jadikan wallpaper
+Opens Android's Set as options for this saved image.	Membuka opsi Setel sebagai dari Android untuk gambar tersimpan ini.
+Set as	Setel sebagai
+Couldn't open Set as. Check Downloads for the saved file.	Setel sebagai tidak dapat dibuka. Cari file tersimpan di Download.
+Couldn't open Set as. Check %s for the saved file.	Setel sebagai tidak dapat dibuka. Cari file tersimpan di %s.
+This download isn't a finished image anymore. Check Downloads.	Unduhan ini bukan lagi gambar yang selesai. Periksa Download.
+This download isn't a finished image anymore. Check %s.	Unduhan ini bukan lagi gambar yang selesai. Periksa %s.
+Resume HushPinterest and turn on Download pins to use this.	Lanjutkan HushPinterest dan aktifkan Unduh Pin untuk memakai ini.
+Remove from history	Hapus dari riwayat
+Removes this history entry. Files and active downloads are kept.	Menghapus entri riwayat ini. File dan unduhan aktif tetap disimpan.
+Open Downloads	Buka Unduhan
+Refresh	Muat ulang
+Download unavailable	Unduhan tidak tersedia
+Supplied media details	Detail media yang diberikan
+Copy media link	Salin tautan media
+Media link	Tautan media
+Media link copied.	Tautan media disalin.
+Couldn't copy the media link. Open the pin again and try again.	Tautan media tidak dapat disalin. Buka Pin lagi dan coba lagi.
+These details come from the link and file information Pinterest gave the app. HushPinterest hasn't opened the file to check them.	Detail ini berasal dari tautan dan informasi file yang diberikan Pinterest kepada aplikasi. HushPinterest belum membuka file untuk memeriksanya.
+Supplied width: %s	Lebar yang diberikan: %s
+Supplied size: %s. Downloads look for the original first.	Ukuran yang diberikan: %s. Unduhan mencari versi asli terlebih dahulu.
+Supplied size: the original image	Ukuran yang diberikan: gambar asli
+Supplied height: %s	Tinggi yang diberikan: %s
+Link type: %s	Jenis tautan: %s
+%d pixels	%d piksel
+Unknown	Tidak diketahui
+Close	Tutup
+Couldn't show the supplied media details. Open the pin again and try again.	Detail media yang diberikan tidak dapat ditampilkan. Buka Pin lagi dan coba kembali.
+Pinterest only offered a streaming video for this pin, not a file that can be downloaded.	Pinterest hanya menawarkan video streaming untuk pin ini, bukan file yang bisa diunduh.
+Pinterest didn't offer a downloadable video file for this pin.	Pinterest tidak menawarkan file video yang bisa diunduh untuk pin ini.
+Pinterest hasn't supplied an image to download.	Pinterest belum memberikan gambar untuk diunduh.
+HushPinterest can't download this type of image.	HushPinterest tidak bisa mengunduh jenis gambar ini.
+This media link isn't a public Pinterest link HushPinterest can use.	Tautan media ini bukan tautan publik Pinterest yang bisa dipakai HushPinterest.
+Couldn't start the download. Check system Downloads and try again.	Unduhan tidak dapat dimulai. Periksa Unduhan sistem dan coba lagi.
+Couldn't prepare this pin for download. Open the pin again and try again.	Pin ini tidak dapat disiapkan untuk diunduh. Buka Pin lagi dan coba kembali.
+%1$s (%2$s to %3$s)	%1$s (%2$s menjadi %3$s)
+Your choice is saved, but this build doesn't include the patch for it.	Pilihan Anda tersimpan, tetapi build ini tidak menyertakan patch-nya.
+Undoing import	Mengurungkan impor
+Import undone. Your earlier switches are back.	Impor diurungkan. Setelan sakelar sebelumnya dipulihkan.
+Undo ended because a saved switch changed.	Urungkan tidak lagi tersedia karena sakelar tersimpan berubah.
+There's no import to undo.	Tidak ada impor untuk diurungkan.
+Couldn't undo the import. Your imported switches are unchanged.	Tidak dapat mengurungkan impor. Sakelar yang diimpor tidak berubah.
+Couldn't undo the import or restore the imported switches. Check the switches on this screen.	Tidak dapat mengurungkan impor atau memulihkan sakelar yang diimpor. Periksa sakelar di layar ini.
+Restore the switches from before the last import. Editing a switch or restarting Pinterest ends Undo.	Pulihkan sakelar sebelum impor terakhir. Mengubah sakelar atau memulai ulang Pinterest mengakhiri Urungkan.
+Undo import	Urungkan impor
+Choose a settings file. Review each switch's name and old and new values before importing. Your choices apply to all accounts in this Pinterest app.	Pilih file setelan. Tinjau nama serta nilai lama dan baru setiap sakelar sebelum mengimpor. Pilihan berlaku untuk semua akun di aplikasi Pinterest ini.
+On	Aktif
+Off	Nonaktif
+Copy a quick report or save the full one to %1$s. Links, IDs, cookies and sign-in tokens are left out. Check it for other private text before you share it.	Salin laporan singkat atau simpan laporan lengkap ke %1$s. Tautan, ID, cookie, dan token masuk tidak disertakan. Periksa teks pribadi lain sebelum membagikannya.
+Save the full report in %1$s.	Simpan laporan lengkap di %1$s.
+Hides Play Store pop-ups asking you to update Pinterest. A pop-up that's already open stays.	Menyembunyikan pop-up Play Store yang meminta Anda memperbarui Pinterest. Pop-up yang sudah terbuka tetap ada.
+Fix push notifications	Perbaiki notifikasi push
+Lets a patched Pinterest sign up for push notifications, which it can't do on its own. A change applies the next time Pinterest starts.	Memungkinkan Pinterest yang ditambal mendaftar untuk notifikasi push, yang tidak bisa dilakukannya sendiri. Perubahan berlaku saat Pinterest dimulai berikutnya.
+Stops Pinterest from suggesting you share a screenshot. Screenshots still work. Restart Pinterest to see the change.	Menghentikan Pinterest menyarankan Anda membagikan tangkapan layar. Tangkapan layar tetap berfungsi. Mulai ulang Pinterest untuk melihat perubahannya.
+Hides your recent searches. It doesn't delete your account's search history. The change shows the next time the screen updates.	Menyembunyikan pencarian terbaru Anda. Riwayat pencarian akun Anda tidak dihapus. Perubahan terlihat saat layar diperbarui berikutnya.
+Hides Create in the bottom bar. The change shows the next time the bar updates.	Menyembunyikan Buat di bilah bawah. Perubahan terlihat saat bilah diperbarui berikutnya.
+Hides Notifications in the bottom bar. The change shows the next time the bar updates.	Menyembunyikan Notifikasi di bilah bawah. Perubahan terlihat saat bilah diperbarui berikutnya.
+Hides Search in the bottom bar. The change shows the next time the bar updates.	Menyembunyikan Cari di bilah bawah. Perubahan terlihat saat bilah diperbarui berikutnya.
+Hides the small icon buttons at the end of the top bar. Back, text buttons and account controls stay. The change shows the next time the bar updates.	Menyembunyikan tombol ikon kecil di ujung bilah atas. Kembali, tombol teks, dan kontrol akun tetap ada. Perubahan terlihat saat bilah diperbarui berikutnya.
+Hides Add to collage and Remix collage in pin menus you open from now on. A menu that's already open won't change.	Menyembunyikan Tambahkan ke kolase dan Remix kolase di menu pin yang Anda buka mulai sekarang. Menu yang sudah terbuka tidak berubah.
+Hides Search image in pin menus you open from now on. A menu that's already open won't change.	Menyembunyikan Cari gambar di menu pin yang Anda buka mulai sekarang. Menu yang sudah terbuka tidak berubah.
+Hides Promote pin in pin menus you open from now on. A menu that's already open won't change.	Menyembunyikan Promosikan pin di menu pin yang Anda buka mulai sekarang. Menu yang sudah terbuka tidak berubah.
+Hides comments and comment previews under pins. It doesn't change who can comment. The change shows the next time the screen updates.	Menyembunyikan komentar dan pratinjau komentar di bawah pin. Siapa yang boleh berkomentar tidak berubah. Perubahan terlihat saat layar diperbarui berikutnya.
+Hides the "Ideas you might love" row of topic bubbles under pins the next time Pinterest shows it. Comments and related pins stay.	Menyembunyikan baris "Ide yang mungkin Anda sukai" berisi gelembung topik di bawah Pin saat Pinterest menampilkannya lagi. Komentar dan Pin terkait tetap ada.
+Dismisses the optional reminder to confirm your email. A reminder that's already open stays. Account checks and sign-in still work as usual.	Menutup pengingat opsional untuk mengonfirmasi email Anda. Pengingat yang sudah terbuka tetap ada. Pemeriksaan akun dan masuk tetap berjalan seperti biasa.
+Turns down Pinterest's "Got a minute?" survey invite before it pops up, the way Maybe later does, so that survey doesn't come back. Advertiser sponsored polls don't pop up either. An invite that's already open stays.	Menolak undangan survei "Punya waktu sebentar?" dari Pinterest sebelum muncul, seperti tombol "Mungkin nanti", agar survei itu tidak muncul lagi. Polling bersponsor dari pengiklan juga tidak muncul. Undangan yang sudah terbuka tetap ada.
+Hide save toasts	Sembunyikan notifikasi simpan
+Saving a pin no longer pops up "Saved to" your board or a suggestion to follow its creator. The pin is still saved.	Menyimpan Pin tidak lagi memunculkan "Disimpan ke" papanmu atau saran untuk mengikuti pembuatnya. Pin tetap tersimpan.
+Original-quality images	Gambar kualitas asli
+collage images	gambar kolase
+pin closeups	tampilan dekat pin
+Shows the original image instead of the large size in pin closeups and collages, when Pinterest has one. Uses more data. Pins already loaded change the next time they load.	Menampilkan gambar asli, bukan ukuran besar, di tampilan dekat pin dan kolase, jika Pinterest punya. Memakai lebih banyak data. Pin yang sudah dimuat berubah saat dimuat lagi.
+Save media	Simpan media
+Recent searches autocomplete	Pelengkapan otomatis pencarian terbaru
+Activity alerts	Notifikasi aktivitas
+Toolbar icons	Ikon bilah alat
+Reverse image search	Pencarian gambar terbalik
+Boost pin	Promosikan Pin
+Setup and backup guide	Panduan penyiapan dan pencadangan
+Optional help with sign-in, supported links, patch choices and backups.	Bantuan opsional untuk masuk, tautan yang didukung, pilihan patch, dan pencadangan.
+Installed patches and switches	Patch yang terpasang dan sakelar
+Pick the patches in Morphe Manager when you patch the app. The switches here only control patches that are in your build. Changing a switch doesn't add or remove a patch. Pause keeps your saved choices, but anything set while patching stays in the app.	Pilih patch di Morphe Manager saat Anda menambal aplikasi. Sakelar di sini hanya mengatur patch yang ada di build Anda. Mengubah sakelar tidak menambah atau menghapus patch. Jeda menyimpan pilihan Anda, tetapi apa pun yang diatur saat menambal tetap ada di aplikasi.
+Sign in to your existing account	Masuk ke akun yang sudah ada
+Use the email on your Pinterest account and a Pinterest password. Google sign-in isn't supported, because this patched app is signed with a different key. Pinterest no longer offers Facebook login. Push notifications haven't been tested.	Gunakan email akun Pinterest Anda dan kata sandi Pinterest. Masuk dengan Google tidak didukung, karena aplikasi yang ditambal ini ditandatangani dengan kunci yang berbeda. Pinterest tidak lagi menawarkan login Facebook. Notifikasi push belum diuji.
+If you joined through Google or don't know your Pinterest password, choose Forgot your password on Pinterest's login page. Enter the email already linked to that account, then use the reset link sent to your email to set a Pinterest password. It's separate from your Google password. You don't need to unlink Google.	Jika Anda mendaftar melalui Google atau tidak tahu kata sandi Pinterest Anda, pilih Lupa kata sandi di halaman login Pinterest. Masukkan email yang sudah terhubung ke akun tersebut, lalu gunakan tautan yang dikirim ke email Anda untuk menetapkan kata sandi Pinterest. Kata sandi ini berbeda dari kata sandi Google Anda. Anda tidak perlu memutuskan hubungan dengan Google.
+Pinterest password help	Bantuan kata sandi Pinterest
+Android may not trust a patched app's links on its own. You can choose the web addresses in Android's Open by default settings.	Android mungkin tidak memercayai tautan aplikasi yang ditambal secara otomatis. Anda bisa memilih alamat web di setelan Buka secara default Android.
+Open link settings	Buka pengaturan tautan
+Back up before changing builds	Cadangkan sebelum mengganti build
+Export settings saves HushPinterest's switches. It doesn't include your Pinterest account, pins, downloaded files or Morphe Manager's signing key. Keep the settings file and a backup of Manager's signing key somewhere you can find them.	Ekspor pengaturan menyimpan sakelar HushPinterest. Akun Pinterest, pin, file unduhan, dan kunci penandatanganan Morphe Manager tidak ikut. Simpan file pengaturan dan cadangan kunci penandatanganan Manager di tempat yang mudah Anda temukan.
+An update signed with the same key keeps the app's data. A build signed with a different key can't update this one, and Android may refuse to install an older version. If an update is refused, keep the installed app and its data.	Pembaruan yang ditandatangani dengan kunci yang sama mempertahankan data aplikasi. Build yang ditandatangani dengan kunci berbeda tidak bisa memperbarui yang ini, dan Android mungkin menolak memasang versi yang lebih lama. Jika pembaruan ditolak, pertahankan aplikasi yang terpasang beserta datanya.
+Pinterest's data export is separate from Export settings. Pinterest's help page explains how to request your personal data from the account you're already using.	Ekspor data Pinterest terpisah dari Ekspor pengaturan. Halaman bantuan Pinterest menjelaskan cara meminta data pribadi dari akun yang sudah Anda gunakan.
+Pinterest data export help	Bantuan ekspor data Pinterest
+Couldn't open the setup guide. Try again.	Panduan penyiapan tidak dapat dibuka. Coba lagi.
+Download visible pins	Unduh Pin yang terlihat
+A pin selection is still being saved.	Pilihan Pin masih disimpan.
+No visible pins are available. Open a pin menu from the grid and try again.	Tidak ada Pin terlihat yang tersedia. Buka menu Pin dari kisi lalu coba lagi.
+Select visible pins (up to %d)	Pilih Pin yang terlihat (maksimal %d)
+Queue selected	Antrekan pilihan
+Couldn't open the pin selection. Try again from the grid.	Tidak dapat membuka pilihan Pin. Coba lagi dari kisi.
+Stop selection	Hentikan pilihan
+Queued: %d\nSkipped: %d\nUnsupported: %d\nFailed: %d	Dalam antrean: %d\nDilewati: %d\nTidak didukung: %d\nGagal: %d
+Stopping keeps downloads already started. Unstarted selections end when Pinterest closes.	Menghentikan pilihan tidak membatalkan unduhan yang sudah dimulai. Pilihan yang belum dimulai berakhir saat Pinterest ditutup.
+History could not be saved for %d results. Check Downloads.	Riwayat untuk %d hasil tidak dapat disimpan. Periksa Unduhan.
+History could not be saved for %d results. Check %s.	Riwayat untuk %d hasil tidak dapat disimpan. Periksa %s.
+Skipped	Dilewati
+Unsupported	Tidak didukung
+No download was queued. The selection was stopped, canceled or unavailable.	Tidak ada unduhan yang diantrekan. Pilihan dihentikan, dibatalkan, atau tidak tersedia.
+Pinterest didn't supply supported media for this pin.	Pinterest tidak menyediakan media yang didukung untuk Pin ini.
+Download a pin, or select several pins in a grid. Saves videos and original images, or the largest size Pinterest has.	Unduh satu pin, atau pilih beberapa pin dalam kisi. Menyimpan video dan gambar asli, atau ukuran terbesar yang dimiliki Pinterest.
+Save in Pinterest's folder	Simpan di folder Pinterest
+Saves downloads in Pictures/100PINT/Pins, the folder Pinterest's own image saves use, instead of Download.	Menyimpan unduhan di Pictures/100PINT/Pins, folder yang dipakai Pinterest untuk gambar yang disimpannya sendiri, bukan di Download.
+Only the 32 most recent downloads and selection results are listed. Saved files are kept.	Hanya 32 unduhan dan hasil pilihan terbaru yang ditampilkan. File yang tersimpan tetap disimpan.
+# context: Download board, a row in a board's own menu and its switch on the Pin actions page.
+Download board	Unduh papan
+Adds Download board to a board's menu. It saves the pins Pinterest has loaded for that board so far and skips any already in Download history. Download pins has to be on too.	Menambahkan Unduh papan ke menu papan. Menyimpan Pin yang sejauh ini sudah dimuat Pinterest untuk papan itu dan melewati yang sudah ada di Riwayat unduhan. Unduh Pin juga harus aktif.
+Skipped because they're already in Download history: %d	Dilewati karena sudah ada di Riwayat unduhan: %d
+Only the pins Pinterest has loaded for this board so far are included, up to %d. To include more, scroll further down the board first.	Hanya Pin yang sejauh ini sudah dimuat Pinterest untuk papan ini yang disertakan, maksimal %d. Untuk menyertakan lebih banyak, gulir papan lebih jauh ke bawah dulu.
+No pins from this board have loaded yet. Scroll through the board, then try again.	Belum ada Pin dari papan ini yang dimuat. Gulir papan, lalu coba lagi.
+Every pin loaded from this board is already in Download history.	Semua Pin yang dimuat dari papan ini sudah ada di Riwayat unduhan.
+Couldn't start the board download. Open the board menu and try again.	Tidak dapat memulai unduhan papan. Buka menu papan, lalu coba lagi.
+board menus	menu papan
+loaded board pins	Pin papan yang dimuat
+# context: Long-press download, a button added to the round menu a held pin opens, and its switch on the Pin actions page.
+Long-press download	Unduh dengan tekan lama
+Adds a Download button to the round menu you get when you hold a pin. Slide onto it and let go to save the pin. Download pins has to be on too.	Menambahkan tombol Unduh ke menu bundar yang muncul saat kamu menahan Pin. Geser ke tombol itu lalu lepaskan untuk menyimpan Pin. Unduh Pin juga harus aktif.
+# context: Hide ads coverage in a partial build: each list holder or ad-only view the patch did or didn't hook, named in the Feed page summary. The last row adds how many of a target's hooks went in.
+promoted pins in feed pages	pin promosi di halaman feed
+promoted pins in paged results	pin promosi di hasil per halaman
+promoted pins in bookmarked lists	pin promosi di daftar bertanda
+text ads	iklan teks
+ad buttons on pin closeups	tombol iklan di tampilan dekat pin
+floating ad bars on pin closeups	bilah iklan mengambang di tampilan dekat pin
+sponsor credits on boards	keterangan sponsor di papan
+%1$s (%2$d of %3$d parts)	%1$s (%2$d dari %3$d bagian)
+# context: Pinterest's own settings page. Step labels use Pinterest's own in menu names from 14.39.0.
+Pinterest's own settings	Pengaturan Pinterest sendiri
+Finding them	Cara menemukannya
+Open Pinterest's settings from the gear on your Saved tab. HushPinterest doesn't change any of these.	Buka pengaturan Pinterest dari ikon roda gigi di tab Disimpan. HushPinterest tidak mengubah satu pun pengaturan ini.
+Settings	Pengaturan
+App theme	Tema aplikasi
+Pinterest's choice of a light or dark look, or the one your phone uses.	Pilihan Pinterest untuk tampilan terang atau gelap, atau tampilan yang dipakai ponsel Anda.
+Account management	Manajemen akun
+Privacy and data	Privasi dan data
+Pinterest's ad personalization and data choices for your account. Disable analytics doesn't change them.	Pilihan Pinterest tentang iklan yang dipersonalisasi dan data akun Anda. Nonaktifkan analitik tidak mengubahnya.
+Notifications	Notifikasi
+Which push, email and in-app notices Pinterest sends you.	Pemberitahuan push, email, dan dalam aplikasi mana yang dikirim Pinterest kepada Anda.
+Show AI content	Tampilkan konten AI
+Turned off, Pinterest shows less AI content in your feed. Hide AI-labeled pins only takes out pins that carry Pinterest's AI label.	Jika dimatikan, Pinterest menampilkan lebih sedikit konten AI di feed Anda. Sembunyikan pin berlabel AI hanya menghapus pin yang memiliki label AI dari Pinterest.
+Refine your recommendations	Persempit rekomendasi Anda
+AI content	Konten AI
+Autoplay videos on cellular data	Otomatis putar video di jaringan seluler
+Turned off, videos don't start on their own on mobile data. Pinterest may still load some of a video ahead of time.	Jika dimatikan, video tidak diputar sendiri saat memakai data seluler. Pinterest mungkin tetap memuat sebagian video lebih dulu.
+Social permissions	Izin fitur sosial
+In Pinterest: %1$s	Di Pinterest: %1$s
+Pick a download folder	Pilih folder unduhan
+Saves downloads in a folder you pick inside Pictures, DCIM, Download or Documents.	Menyimpan unduhan di folder pilihanmu di dalam Pictures, DCIM, Download, atau Documents.
+%s is picked, but Save in Pinterest's folder is on, so downloads go there.	%s dipilih, tetapi Simpan di folder Pinterest aktif, jadi unduhan masuk ke sana.
+Saving downloads in %s. Tap to pick another folder or go back to Download.	Unduhan disimpan di %s. Ketuk untuk memilih folder lain atau kembali ke Download.
+Pick another folder	Pilih folder lain
+Save in Download again	Simpan lagi di Download
+This phone has no folder picker, so there's no way to choose a folder here.	Ponsel ini tidak memiliki pemilih folder, jadi folder tidak dapat dipilih di sini.
+Couldn't open the folder picker. Try again.	Pemilih folder tidak dapat dibuka. Coba lagi.
+Pick a folder inside Pictures, DCIM, Download or Documents on the phone's own storage.	Pilih folder di dalam Pictures, DCIM, Download, atau Documents di penyimpanan internal ponsel.
+Downloads will be saved in %s.	Unduhan akan disimpan di %s.
+Downloads will be saved in Download.	Unduhan akan disimpan di Download.
