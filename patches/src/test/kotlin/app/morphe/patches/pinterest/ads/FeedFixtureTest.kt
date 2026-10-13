@@ -1,0 +1,151 @@
+/*
+ * Original HushPinterest implementation, 2026.
+ * Copyright 2026 HushPinterest contributors
+ * https://github.com/SysAdminDoc/HushPinterest
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package app.morphe.patches.pinterest.ads
+
+import app.morphe.ExtensionDex
+import app.morphe.FixtureDex
+import app.morphe.FixtureTests
+import app.morphe.Fixtures
+import app.morphe.PatchContexts
+import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patches.pinterest.misc.extension.EXTENSION_PACKAGE
+import app.morphe.patches.pinterest.misc.extension.HOOK_TARGETS
+import app.morphe.patches.pinterest.misc.extension.PatchLogCapture
+import app.morphe.patches.pinterest.misc.extension.SETTINGS_STATUS
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.experimental.categories.Category
+
+/**
+ * Hide ads and Hide AI-labeled pins against the Pinterest builds the bundle declares: each list
+ * holder text names exactly one class, all three holders and all four ad-only views are hooked,
+ * and nothing is warned about. Reads the real dex, so a renamed class or a moved literal in a new
+ * build fails here before it reaches a phone.
+ */
+@Category(FixtureTests::class)
+class FeedFixtureTest {
+    private val literals = listOf(", _items count:", "PagedResponse(bookmark=", "ModelListWithBookmark(models=")
+
+    @Test
+    fun `every list holder and ad-only view in each declared build is hooked without a warning`() {
+        val builds = Fixtures.declaredBuilds()
+        assertTrue("no declared build to read", builds.isNotEmpty())
+        for (build in builds) {
+            val (classes, holders) = read(build)
+            for (literal in literals) {
+                assertEquals("${build.name}: classes whose toString writes \"$literal\"", 1, holders[literal]?.size ?: 0)
+            }
+            val context = PatchContexts.of(ExtensionDex.classes() + classes)
+            val warnings = PatchLogCapture.warnings {
+                feedListHookPatch.execute(context)
+                hideAdsPatch.execute(context)
+                hideAiPinsPatch.execute(context)
+                hideShoppingPatch.execute(context)
+            }
+            assertEquals("${build.name} warnings", emptyList<String>(), warnings)
+            assertEquals(build.name, 3, feedListHoldersHooked)
+            for (flag in listOf("hideAds", "feedAds", "adViews", "googleAds", "hideAiPins", "feedAiPins", "hideShopping", "feedShopping")) assertFlag(context, flag)
+            // Full coverage by target, not only by flag: both feed constructors, each holder and both methods of every view.
+            assertEquals(build.name, "feedList=2/2;pagedResponse=1/1;modelList=1/1", recorded(context, "feedLists"))
+            assertEquals(build.name, "TextAdView=2/2;LegacyPromotedCloseupActionButtonModule=2/2;" +
+                "PromotedPinCloseupFloatingActionBarModule=2/2;BoardSponsoredCuratorView=2/2", recorded(context, "adViews"))
+            val start = classes.flatMap { it.methods }.single { method -> !AccessFlags.STATIC.isSet(method.accessFlags) && method.parameterTypes.isEmpty() && method.returnType == "V" &&
+                method.implementation?.instructions?.any { ((it as? ReferenceInstruction)?.reference as? FieldReference)?.name == GOOGLE_MOBILE_ADS } == true }
+            val guarded = context.mutableClassDefBy(start.definingClass).methods.single { it.name == start.name && it.parameterTypes.isEmpty() }
+                .implementation!!.instructions.toList()
+            assertEquals("${build.name}: Google ad SDK start", "$EXTENSION_PACKAGE/ads/Ads;->skipGoogleAds()Z",
+                (guarded[0] as ReferenceInstruction).reference.toString())
+            assertEquals(build.name, listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.RETURN_VOID), guarded.subList(1, 4).map { it.opcode })
+
+            val filter = "$EXTENSION_PACKAGE/ads/FeedFilter;->filter(Ljava/util/List;)Ljava/util/List;"
+            for (holder in holders.values.flatten()) {
+                val constructors = context.mutableClassDefBy(holder).methods.filter { method ->
+                    method.name == "<init>" && method.parameterTypes.count { it.toString() == "Ljava/util/List;" } == 1
+                }
+                assertTrue("${build.name}: $holder has no list constructor", constructors.isNotEmpty())
+                for (constructor in constructors) {
+                    val first = constructor.implementation!!.instructions.first()
+                    assertEquals("${build.name}: $holder ${constructor.parameterTypes}", filter,
+                        (first as? ReferenceInstruction)?.reference?.toString())
+                }
+            }
+            for (view in AD_ONLY_VIEWS) {
+                val methods = context.mutableClassDefBy(view).methods
+                for ((name, helper) in listOf("setVisibility" to "adViewVisibility", "onMeasure" to "adViewMeasureSpec")) {
+                    val method = methods.singleOrNull { it.name == name && it.returnType == "V" }
+                    assertTrue("${build.name}: $view has no $name of its own", method != null)
+                    assertTrue("${build.name}: $view.$name doesn't call $helper", method!!.implementation!!.instructions.any {
+                        (it as? ReferenceInstruction)?.reference?.toString() == "$EXTENSION_PACKAGE/ads/Ads;->$helper(I)I"
+                    })
+                }
+            }
+        }
+    }
+
+    // The hooks above can all land while a retyped pin field quietly stops every filter that reads it.
+    @Test
+    fun `the pin model in each declared build keeps the JSON names and types the feed filters read`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val models = mutableMapOf<String, Map<String, String>>()
+            FixtureDex.forEach(build) { dex ->
+                for (classDef in dex.classes) {
+                    if (classDef.type.startsWith("Lcom/pinterest/api/model/")) models[classDef.type] = serializedFields(classDef)
+                }
+            }
+            assertEquals("${build.name}: pin model", emptyList<String>(), pinSchemaProblems(models))
+        }
+    }
+
+    /** The holder classes by literal, and those classes with the ad-only views and every app class above them. */
+    private fun read(build: File): Pair<List<ClassDef>, Map<String, List<String>>> {
+        val wanted = mutableMapOf<String, ClassDef>()
+        val holders = mutableMapOf<String, MutableList<String>>()
+        FixtureDex.forEach(build) { dex ->
+            for (classDef in dex.classes) {
+                val written = classDef.methods.filter { it.name == "toString" }.flatMap { method ->
+                    (method.implementation?.instructions?.toList() ?: emptyList()).mapNotNull {
+                        ((it as? ReferenceInstruction)?.reference as? StringReference)?.string
+                    }
+                }
+                val matched = literals.filter { it in written }
+                matched.forEach { holders.getOrPut(it) { mutableListOf() } += classDef.type }
+                val googleAds = classDef.methods.any { method -> method.implementation?.instructions?.any {
+                    ((it as? ReferenceInstruction)?.reference as? FieldReference)?.name == GOOGLE_MOBILE_ADS } == true }
+                if (matched.isNotEmpty() || classDef.type in AD_ONLY_VIEWS || googleAds) wanted[classDef.type] = ImmutableClassDef.of(classDef)
+            }
+        }
+        var above = wanted.values.mapNotNull { it.superclass }.toSet() - wanted.keys
+        while (above.isNotEmpty()) {
+            val found = FixtureDex.classes(build, above)
+            wanted += found
+            above = found.values.mapNotNull { it.superclass }.toSet() - wanted.keys
+        }
+        return wanted.values.toList() to holders
+    }
+
+    private fun recorded(context: BytecodePatchContext, name: String): String {
+        val first = context.mutableClassDefBy(HOOK_TARGETS).methods.single { it.name == name }.implementation!!.instructions.first()
+        return ((first as ReferenceInstruction).reference as StringReference).string
+    }
+
+    private fun assertFlag(context: BytecodePatchContext, name: String) {
+        val instructions = context.mutableClassDefBy(SETTINGS_STATUS).methods.single { it.name == name }
+            .implementation!!.instructions.toList()
+        assertEquals(Opcode.CONST_4, instructions[0].opcode)
+        assertEquals("$name coverage", 1, (instructions[0] as NarrowLiteralInstruction).narrowLiteral)
+    }
+}
