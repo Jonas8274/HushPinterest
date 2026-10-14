@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setup help
+    url: https://github.com/SysAdminDoc/HushPinterest#help
+    about: Install steps, where the settings are, signing in and which Pinterest version works. If your question isn't covered there, open a bug report and ask.
