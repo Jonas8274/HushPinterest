@@ -1,0 +1,874 @@
+/*
+ * Forked from https://github.com/SysAdminDoc/HushTelegram at 8c54a1d (GPL-3.0),
+ * modified for HushPinterest (Pinterest), 2026.
+ *
+ * Forked from https://github.com/SysAdminDoc/HushThreads at b141524 (GPL-3.0),
+ * modified for HushTelegram (Telegram), 2026.
+ *
+ * Copyright 2026 HushThreads contributors
+ * https://github.com/SysAdminDoc/HushThreads
+ *
+ * Built on SysAdminDoc/Hushfacebook (GPL-3.0).
+ */
+package app.hushpinterest.extension.pinterest.settings;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.ResolveInfo;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.net.Uri;
+import android.os.Environment;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import org.junit.After;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowDownloadManager;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.net.URL;
+import java.net.URLConnection;
+import java.net.URLStreamHandler;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+
+import app.hushpinterest.extension.pinterest.actions.BoardDownloads;
+import app.hushpinterest.extension.pinterest.actions.ExternalBrowser;
+import app.hushpinterest.extension.pinterest.actions.LongPressDownloadForTests;
+import app.hushpinterest.extension.pinterest.actions.LongPressDownloadTest;
+import app.hushpinterest.extension.pinterest.actions.PinDownloads;
+import app.hushpinterest.extension.pinterest.actions.SaveAndDownloadForTests;
+import app.hushpinterest.extension.pinterest.actions.SystemShare;
+import app.hushpinterest.extension.pinterest.ads.Ads;
+import app.hushpinterest.extension.pinterest.ads.FeedFilter;
+import app.hushpinterest.extension.pinterest.ads.HomeFeed;
+import app.hushpinterest.extension.pinterest.ads.SavedPins;
+import app.hushpinterest.extension.pinterest.privacy.Analytics;
+import app.hushpinterest.extension.pinterest.privacy.AdvertisingId;
+import app.hushpinterest.extension.pinterest.notifications.PushNotificationsTest;
+import app.hushpinterest.extension.pinterest.privacy.LinkTracking;
+import app.hushpinterest.extension.pinterest.privacy.PlainPinLinks;
+import app.hushpinterest.extension.pinterest.ui.AmoledBlack;
+import app.hushpinterest.extension.pinterest.ui.CloseupButtons;
+import app.hushpinterest.extension.pinterest.ui.InterfaceControls;
+import app.hushpinterest.extension.pinterest.ui.PostedDate;
+import app.hushpinterest.extension.pinterest.ui.UiHooks;
+import app.hushpinterest.extension.pinterest.ui.UiHooksForTests;
+import app.hushpinterest.extension.shared.SettingsContextRule;
+import app.hushpinterest.extension.shared.Utils;
+import app.hushpinterest.extension.shared.diagnostics.HookStatus;
+import app.hushpinterest.extension.shared.settings.BaseSettings;
+import app.hushpinterest.extension.shared.settings.BooleanSetting;
+import app.hushpinterest.extension.shared.settings.HushPinterestPause;
+import app.hushpinterest.extension.shared.settings.PauseForTests;
+
+/**
+ * What Pause and safe mode promise: every hook a switch runs takes Pinterest's own path, and every
+ * saved value stays as it is.
+ *
+ * <p>Each probe is one hook with its switch on. It must change what Pinterest does while HushPinterest
+ * runs, which is the control, and leave it alone while paused. A family that gains a switch
+ * without a probe here fails the first test.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 30, shadows = LongPressDownloadTest.NativeMenu.class)
+public class PausedHooksTest {
+    @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
+
+    private static final int MEASURE_SPEC = View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.AT_MOST);
+    private static final String TRACKED_LINK = "https://www.pinterest.com/pin/123456/?utm_source=share&keep=1";
+    private static final String INVITE_LINK = "https://pin.it/Probe123";
+
+    /** Pinterest's kind of shared object, as its enum names a pin. */
+    enum ProbeKind { PIN }
+    private static final Map<String, Object> PIN = Map.of("id", "123456", "images", Map.of(
+            "orig", Map.of("url", "https://i.pinimg.com/originals/pin.jpg")));
+    /** A pin as a board's own page carries it: saved to board 4242. */
+    private static final Map<String, Object> BOARD_PIN = Map.of("id", "654321", "images", Map.of(),
+            "board", Map.of("id", "4242"));
+    private enum Tab { CREATE, NOTIFICATIONS, SEARCH }
+    private enum Source { PIN }
+    private enum Task { TAG_APPSFLYER_INIT }
+
+    /** Stands in for Pinterest's obfuscated Gson annotation: any annotation with a String value(). */
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.FIELD)
+    public @interface Json {
+        String value();
+    }
+
+    /** A pin with the fields the feed families read. */
+    static final class ProbePin {
+        @Json("is_promoted") Boolean promoted;
+        @Json("ai_disclosures") List<Integer> aiDisclosures;
+        @Json("is_shoppable") Boolean shoppable;
+        @Json("grid_title") String gridTitle;
+        @Json("is_video") Boolean video;
+        @Json("created_at") Date createdAt;
+    }
+
+    /** 14.44.0's "More ideas for your board" card: a board's name and header over its images. */
+    static final class ProbeBoardIdeas {
+        @Json("board_id") String boardId = "4242";
+        @Json("board_name") String boardName = "Kitchen";
+        @Json("header_text") String header = "More ideas for your board";
+        @Json("image_dominant_color_rgb") List<String> colors = Collections.singletonList("#aabbcc");
+    }
+
+    /** One hook with its switch on: true when it changed what Pinterest would have done. */
+    interface Probe {
+        boolean changedPinterest();
+    }
+
+    @After
+    public void restore() {
+        PauseForTests.resume();
+        for (BooleanSetting setting : settingsSwitches()) setting.resetToDefault();
+        PatchFamily.capabilitiesForTests = null;
+        PatchFamily.inBuildForTests = null;
+        ReleaseCheckForTests.forget();
+        Utils.setActivity(null);
+        HookStatus.clear();
+    }
+
+    /**
+     * The settings entry's own switches, which no family owns, one probe each, held to the same
+     * promise as a family's: paused, or before the settings are ready, a start makes no request.
+     */
+    private static Map<BooleanSetting, Probe> entryProbes() {
+        Map<BooleanSetting, Probe> probes = new LinkedHashMap<>();
+        // Loads the check's own settings here, with the context, so a probe run without one reads
+        // them rather than loading them.
+        ReleaseCheck.Stored.CHECKED_AT.savedValue();
+        // A Pinterest start a day after the last try asks GitHub for the newest release.
+        probes.put(Settings.CHECK_FOR_RELEASES, ReleaseCheckForTests::aStartAsksGitHub);
+        return probes;
+    }
+
+    /** A page of a promoted or labeled pin and a plain one: true when the filter took one out. */
+    private static boolean filtersOut(ProbePin marked) {
+        List<Object> page = new ArrayList<>(Arrays.asList(marked, new ProbePin()));
+        return FeedFilter.filter(page).size() != page.size();
+    }
+
+    /** A save toast reaching the container: true when the hook drops it. */
+    private static boolean dropsSaveToast() {
+        UiHooksForTests.saveToast(StringBuilder.class);
+        try {
+            return UiHooks.hideSaveToast(new StringBuilder());
+        } finally {
+            UiHooksForTests.saveToast(null);
+        }
+    }
+
+    /** A topic suggestion row Pinterest binds: true when the hook hid it. */
+    private static boolean hidesTopicRow() {
+        View row = new View(RuntimeEnvironment.getApplication());
+        UiHooks.topicSuggestions(row);
+        return row.getVisibility() == View.GONE;
+    }
+
+    /** The id Pinterest's resources give the title row's chevron, which the test app doesn't have. */
+    private static final int TITLE_CHEVRON_ID = 0x7f0b1234;
+
+    /** A closeup title module taking a pin with a date: true when a line was added under its row. */
+    private static boolean addsPostedDate() {
+        // Pinterest's resources know the title row's chevron by name; the test app's don't.
+        Context app = RuntimeEnvironment.getApplication();
+        Resources base = app.getResources();
+        Resources named = new Resources(base.getAssets(), base.getDisplayMetrics(), base.getConfiguration()) {
+            @Override public int getIdentifier(String name, String type, String owner) {
+                return "closeup_metadata_expand_chevron".equals(name) && "id".equals(type) ? TITLE_CHEVRON_ID : super.getIdentifier(name, type, owner);
+            }
+        };
+        Context pinterest = new ContextWrapper(app) {
+            @Override public Resources getResources() { return named; }
+        };
+        LinearLayout module = new LinearLayout(pinterest);
+        LinearLayout row = new LinearLayout(pinterest);
+        row.addView(new TextView(pinterest));
+        View chevron = new View(pinterest);
+        chevron.setId(TITLE_CHEVRON_ID);
+        row.addView(chevron);
+        module.addView(row);
+        ProbePin pin = new ProbePin();
+        pin.createdAt = new Date(1_791_806_400_000L);
+        PostedDate.show(module, pin);
+        return module.getChildCount() > 1;
+    }
+
+    /** A closeup button handed over: true when it went GONE. */
+    private static boolean hidesCloseupButton(boolean back) {
+        View button = new View(RuntimeEnvironment.getApplication());
+        if (back) CloseupButtons.backArrow(button);
+        else CloseupButtons.lens(button);
+        return button.getVisibility() == View.GONE;
+    }
+
+    /** A closeup button handed over that Pinterest then shows: true when it was kept GONE. */
+    private static boolean keepsCloseupButtonHidden(boolean back) {
+        View button = new View(RuntimeEnvironment.getApplication());
+        if (back) CloseupButtons.backArrow(button);
+        else CloseupButtons.lens(button);
+        return CloseupButtons.visibility(button, View.VISIBLE) != View.VISIBLE;
+    }
+
+    /** One button of the row under a pin's picture: hidden when handed over, and kept GONE after. */
+    private static List<Probe> actionButton(int which) {
+        return Arrays.asList(() -> UiHooksForTests.hidesActionButton(which, false), () -> UiHooksForTests.hidesActionButton(which, true));
+    }
+
+    /** The Remix button Pinterest builds: true when the hook hid it. */
+    private static boolean hidesRemix() {
+        View remix = new View(RuntimeEnvironment.getApplication());
+        CloseupButtons.remix(remix);
+        return remix.getVisibility() == View.GONE;
+    }
+
+    /** A topic suggestion row Pinterest binds and then measures: true when the measure folded. */
+    private static boolean foldsTopicRow() {
+        View row = new View(RuntimeEnvironment.getApplication());
+        UiHooks.topicSuggestions(row);
+        return UiHooks.topicSuggestionsMeasureSpec(row, MEASURE_SPEC) != MEASURE_SPEC;
+    }
+
+    /** A recent search Pinterest binds on the typing screen: true when the hook hid it. */
+    private static boolean hidesRecentSearchRow() {
+        View row = new View(RuntimeEnvironment.getApplication());
+        UiHooks.recentSearchRow(row, true);
+        return row.getVisibility() == View.GONE;
+    }
+
+    /** A recent search Pinterest binds and then measures: true when the measure folded. */
+    private static boolean foldsRecentSearchRow() {
+        View row = new View(RuntimeEnvironment.getApplication());
+        UiHooks.recentSearchRow(row, true);
+        return UiHooks.recentSearchRowMeasureSpec(row, MEASURE_SPEC) != MEASURE_SPEC;
+    }
+
+    /** Pinterest's consent vendors, the constant the Meta ad SDK check is asked with. */
+    private enum ConsentVendor { META_AUDIENCE_NETWORK }
+
+    private static Map<BooleanSetting, List<Probe>> probes() {
+        // Every hook is in this build, so the filter reads each family's switch.
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.DISABLE_ANALYTICS, PatchFamily.HIDE_ADVERTISING_ID,
+                PatchFamily.FIX_PUSH_NOTIFICATIONS);
+        Map<BooleanSetting, List<Probe>> probes = new LinkedHashMap<>();
+        // A promoted pin leaves the page, and an ad-only view stays hidden and sizeless.
+        probes.put(Settings.HIDE_ADS, Arrays.asList(
+                () -> {
+                    ProbePin ad = new ProbePin();
+                    ad.promoted = true;
+                    return filtersOut(ad);
+                },
+                () -> Ads.adViewVisibility(View.VISIBLE) != View.VISIBLE,
+                Ads::skipGoogleAds,
+                () -> Ads.skipMetaConsent(ConsentVendor.META_AUDIENCE_NETWORK),
+                () -> Ads.adViewMeasureSpec(MEASURE_SPEC) != MEASURE_SPEC));
+        // A pin Pinterest labels as AI-modified leaves the page.
+        probes.put(Settings.HIDE_AI_PINS, Collections.singletonList(() -> {
+            ProbePin labeled = new ProbePin();
+            labeled.aiDisclosures = Collections.singletonList(1);
+            return filtersOut(labeled);
+        }));
+        // A pin whose own title says it's AI art leaves the page.
+        probes.put(Settings.HIDE_AI_SELF_DESCRIBED, Collections.singletonList(() -> {
+            ProbePin says = new ProbePin();
+            says.gridTitle = "AI art";
+            return filtersOut(says);
+        }));
+        probes.put(Settings.HIDE_SHOPPING, Collections.singletonList(() -> {
+            ProbePin product = new ProbePin();
+            product.shoppable = true;
+            return filtersOut(product);
+        }));
+        // A pin Pinterest marks as a video leaves the page.
+        probes.put(Settings.HIDE_VIDEO_PINS, Collections.singletonList(() -> {
+            ProbePin video = new ProbePin();
+            video.gridTitle = "";
+            video.video = true;
+            return filtersOut(video);
+        }));
+        // Home's request asks whether each pin is saved, which is what its pages are judged by.
+        probes.put(Settings.HIDE_SAVED_PINS, Collections.singletonList(
+                () -> !"pin.{id}".equals(SavedPins.homeFields("pin.{id}"))));
+        // Home's board ideas card leaves the page, and a pin's "See more like this?" bubble is turned down.
+        probes.put(Settings.HIDE_HOME_SUGGESTIONS, Arrays.asList(() -> {
+            List<Object> page = new ArrayList<>(Arrays.asList(new ProbeBoardIdeas(), new ProbePin()));
+            return FeedFilter.filter(page).size() != page.size();
+        }, () -> UiHooks.feedbackFlyout(Boolean.TRUE) != Boolean.TRUE));
+        probes.put(Settings.KEEP_HOME_FEED, Arrays.asList(() -> HomeFeed.holdResumeRefresh(10 * 60 * 1000L),
+                () -> HomeFeed.holdHomeRefresh(null, 1)));
+        probes.put(Settings.DISABLE_ANALYTICS, Arrays.asList(Analytics::blockUpload,
+                () -> Analytics.blockTask(Task.TAG_APPSFLYER_INIT), PausedHooksTest::quietsSdkConnection));
+        probes.put(Settings.STRIP_LINK_TRACKING, Arrays.asList(
+                () -> !TRACKED_LINK.equals(LinkTracking.cleanText(TRACKED_LINK).toString()),
+                () -> !TRACKED_LINK.equals(LinkTracking.putStringExtra(new Intent(), Intent.EXTRA_TEXT,
+                        TRACKED_LINK).getStringExtra(Intent.EXTRA_TEXT)),
+                () -> !TRACKED_LINK.contentEquals(LinkTracking.putTextExtra(new Intent(), Intent.EXTRA_TEXT,
+                        TRACKED_LINK).getCharSequenceExtra(Intent.EXTRA_TEXT)),
+                () -> !TRACKED_LINK.contentEquals(LinkTracking.newPlainText("Pin link", TRACKED_LINK)
+                        .getItemAt(0).getText())));
+        // A pin's own invite link, seen as Pinterest makes it, is shared and copied as the plain link.
+        probes.put(Settings.PLAIN_PIN_LINKS, Arrays.asList(
+                () -> {
+                    PlainPinLinks.invite(ProbeKind.PIN, "123456", INVITE_LINK);
+                    return !INVITE_LINK.equals(LinkTracking.cleanText(INVITE_LINK).toString());
+                },
+                () -> !INVITE_LINK.equals(LinkTracking.putStringExtra(new Intent(), Intent.EXTRA_TEXT,
+                        INVITE_LINK).getStringExtra(Intent.EXTRA_TEXT)),
+                () -> !INVITE_LINK.contentEquals(LinkTracking.newPlainText("Pin link", INVITE_LINK)
+                        .getItemAt(0).getText()),
+                // A share straight to one app gets the plain link in its text before the app opens.
+                () -> {
+                    Intent share = new Intent().putExtra(Intent.EXTRA_TEXT, INVITE_LINK);
+                    PlainPinLinks.directShare(null, INVITE_LINK, share);
+                    return !INVITE_LINK.equals(share.getStringExtra(Intent.EXTRA_TEXT));
+                }));
+        probes.put(Settings.HIDE_ADVERTISING_ID, Arrays.asList(
+                () -> !"real".equals(AdvertisingId.id("real")),
+                () -> AdvertisingId.limitTracking(false),
+                () -> AdvertisingId.skipBrowserId("pid")));
+        probes.put(Settings.DOWNLOAD_PINS, Collections.singletonList(PausedHooksTest::queuesPinDownload));
+        probes.put(Settings.SAVE_IN_PINTEREST_FOLDER, Collections.singletonList(PausedHooksTest::savesInPinterestsFolder));
+        probes.put(Settings.DOWNLOAD_UNMETERED_ONLY, Collections.singletonList(
+                () -> queuesWithDownloadPins(request -> !request.getAllowedOverMetered())));
+        probes.put(Settings.DOWNLOAD_NO_ROAMING, Collections.singletonList(
+                () -> queuesWithDownloadPins(request -> !request.getAllowedOverRoaming())));
+        probes.put(Settings.COPY_IMAGE, Collections.singletonList(() -> offersImageRow("CopyImage")));
+        probes.put(Settings.SHARE_IMAGE, Collections.singletonList(() -> offersImageRow("ShareImage")));
+        probes.put(Settings.SAVE_DOWNLOADED_PINS, Collections.singletonList(() -> withDownloadPins(() -> SaveAndDownloadForTests.savesADownload(PIN))));
+        probes.put(Settings.DOWNLOAD_SAVED_PINS, Collections.singletonList(() -> withDownloadPins(() -> SaveAndDownloadForTests.downloadsASave(PIN))));
+        probes.put(Settings.DOWNLOAD_BOARD, Collections.singletonList(() -> BoardDownloads.record(Collections.singletonList(BOARD_PIN))));
+        probes.put(Settings.LONG_PRESS_DOWNLOAD, Collections.singletonList(PausedHooksTest::addsLongPressDownload));
+        probes.put(Settings.LONG_PRESS_HIDE_SAVE, Collections.singletonList(() -> LongPressDownloadForTests.hidesButton(LongPressDownloadForTests.SAVE)));
+        probes.put(Settings.LONG_PRESS_HIDE_SEND, Collections.singletonList(() -> LongPressDownloadForTests.hidesButton(LongPressDownloadForTests.SEND)));
+        probes.put(Settings.LONG_PRESS_HIDE_SEARCH, Collections.singletonList(() -> LongPressDownloadForTests.hidesButton(LongPressDownloadForTests.SEARCH)));
+        probes.put(Settings.EXTERNAL_BROWSER, Collections.singletonList(() -> withActivity(activity -> {
+            ResolveInfo browser = new ResolveInfo();
+            browser.activityInfo = new ActivityInfo();
+            browser.activityInfo.packageName = "com.example.browser";
+            browser.activityInfo.name = "com.example.browser.BrowserActivity";
+            browser.activityInfo.exported = true;
+            Intent query = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/"))
+                    .addCategory(Intent.CATEGORY_BROWSABLE);
+            Shadows.shadowOf(activity.getPackageManager()).addResolveInfoForIntent(query, browser);
+            boolean opened = ExternalBrowser.open("https://example.org/recipe?keep=1", PIN);
+            Intent launched = Shadows.shadowOf(activity).getNextStartedActivity();
+            assertEquals("browser result must match an actual launch", opened, launched != null);
+            if (launched != null) {
+                assertEquals("com.example.browser", launched.getPackage());
+                assertEquals("https://example.org/recipe?keep=1", launched.getDataString());
+            }
+            return launched != null;
+        })));
+        probes.put(Settings.SYSTEM_SHARE, Collections.singletonList(() -> withActivity(activity -> {
+            boolean opened = SystemShare.open(PIN, Source.PIN);
+            Intent launched = Shadows.shadowOf(activity).getNextStartedActivity();
+            assertEquals("share result must match an actual chooser", opened, launched != null);
+            if (launched != null) {
+                assertEquals(Intent.ACTION_CHOOSER, launched.getAction());
+                Intent send = launched.getParcelableExtra(Intent.EXTRA_INTENT);
+                assertEquals("https://www.pinterest.com/pin/123456/", send.getStringExtra(Intent.EXTRA_TEXT));
+            }
+            return launched != null;
+        })));
+        probes.put(Settings.HIDE_SCREENSHOT_SHARE, Collections.singletonList(UiHooks::hideScreenshotShare));
+        probes.put(Settings.HIDE_ASSISTANT, Collections.singletonList(UiHooks::hideAssistant));
+        probes.put(Settings.HIDE_SEARCH_HISTORY, Arrays.asList(
+                () -> UiHooks.searchHistoryVisibility(View.INVISIBLE) != View.INVISIBLE,
+                () -> UiHooks.searchHistoryMeasureSpec(MEASURE_SPEC) != MEASURE_SPEC,
+                PausedHooksTest::hidesRecentSearchRow, PausedHooksTest::foldsRecentSearchRow));
+        probes.put(Settings.HIDE_NAV_CREATE, Arrays.asList(() -> hidesNavigation(Tab.CREATE),
+                () -> hidesGreetingButton("home_feed_greeting_header_create_icon")));
+        probes.put(Settings.HIDE_NAV_NOTIFICATIONS, Arrays.asList(() -> hidesNavigation(Tab.NOTIFICATIONS),
+                () -> hidesGreetingButton("home_feed_greeting_header_newshub_icon")));
+        probes.put(Settings.HIDE_NAV_SEARCH, Collections.singletonList(() -> hidesNavigation(Tab.SEARCH)));
+        probes.put(Settings.HIDE_HEADER_BUTTONS, Collections.singletonList(() -> {
+            View header = namedView("end_container_icon_bt");
+            InterfaceControls.headerButtons(header);
+            return header.getVisibility() != View.INVISIBLE;
+        }));
+        probes.put(Settings.BLACK_BOTTOM_BAR, Collections.singletonList(PausedHooksTest::paintsBottomBarBlack));
+        probes.put(Settings.BLACK_COMMENTS, Collections.singletonList(() -> paintsSheetBlack(true)));
+        probes.put(Settings.BLACK_PIN_MENU, Arrays.asList(() -> paintsSheetBlack(false), PausedHooksTest::paintsMenuCardBlack));
+        probes.put(Settings.HIDE_CLOSEUP_BACK, Arrays.asList(() -> hidesCloseupButton(true), () -> keepsCloseupButtonHidden(true)));
+        probes.put(Settings.HIDE_CLOSEUP_LENS, Arrays.asList(() -> hidesCloseupButton(false), () -> keepsCloseupButtonHidden(false)));
+        probes.put(Settings.HIDE_CLOSEUP_SEARCH_LABEL, Collections.singletonList(() -> !CloseupButtons.searchLabel(true)));
+        probes.put(Settings.HIDE_CLOSEUP_LIKE, actionButton(UiHooksForTests.LIKE));
+        probes.put(Settings.HIDE_CLOSEUP_COMMENTS, actionButton(UiHooksForTests.COMMENTS));
+        probes.put(Settings.HIDE_CLOSEUP_SHARE, actionButton(UiHooksForTests.SHARE));
+        probes.put(Settings.HIDE_CLOSEUP_MORE, actionButton(UiHooksForTests.MORE));
+        probes.put(Settings.HIDE_CLOSEUP_REMIX, Arrays.asList(PausedHooksTest::hidesRemix, () -> {
+            View remix = new View(RuntimeEnvironment.getApplication());
+            CloseupButtons.remix(remix);
+            return CloseupButtons.visibility(remix, View.VISIBLE) != View.VISIBLE;
+        }));
+        probes.put(Settings.HIDE_CLOSEUP_VISIT_SITE, Arrays.asList(
+                () -> UiHooksForTests.hidesVisitSite(false), () -> UiHooksForTests.hidesVisitSite(true)));
+        probes.put(Settings.SMALLER_SAVE_BUTTON, Collections.singletonList(UiHooksForTests::shrinksSaveButton));
+        probes.put(Settings.HIDE_PIN_MENU_COLLAGE, Collections.singletonList(() -> hidesMenuItem("overflow_menu_add_to_collage")));
+        probes.put(Settings.HIDE_PIN_MENU_VISUAL_SEARCH, Collections.singletonList(() -> hidesMenuItem("contextmenu_visual_search_image")));
+        probes.put(Settings.HIDE_PIN_MENU_PIN_BOOST, Collections.singletonList(() -> hidesMenuItem("overflow_menu_pin_boost")));
+        probes.put(Settings.HIDE_COMMENTS, Arrays.asList(
+                () -> UiHooks.commentsVisibility(View.INVISIBLE) != View.INVISIBLE,
+                () -> UiHooks.commentsMeasureSpec(MEASURE_SPEC) != MEASURE_SPEC,
+                () -> !UiHooks.commentsVisible(true),
+                () -> UiHooks.commentPreviewsVisibility(View.INVISIBLE) != View.INVISIBLE,
+                () -> UiHooks.commentPreviewsMeasureSpec(MEASURE_SPEC) != MEASURE_SPEC));
+        probes.put(Settings.HIDE_SUGGESTED_REPLIES, Arrays.asList(
+                () -> UiHooks.suggestedRepliesVisibility(View.INVISIBLE) != View.INVISIBLE,
+                () -> UiHooks.suggestedRepliesMeasureSpec(MEASURE_SPEC) != MEASURE_SPEC));
+        probes.put(Settings.HIDE_COMMENT_PREVIEWS, Arrays.asList(
+                () -> UiHooks.commentPreviewsVisibility(View.INVISIBLE) != View.INVISIBLE,
+                () -> UiHooks.commentPreviewsMeasureSpec(MEASURE_SPEC) != MEASURE_SPEC));
+        probes.put(Settings.HIDE_TOPIC_SUGGESTIONS, Arrays.asList(PausedHooksTest::hidesTopicRow, PausedHooksTest::foldsTopicRow));
+        probes.put(Settings.HIDE_INBOX_UPDATES, Collections.singletonList(UiHooks::hideInboxUpdates));
+        probes.put(Settings.QUIET_EMAIL_REMINDER, Collections.singletonList(UiHooks::quietEmailReminder));
+        probes.put(Settings.HIDE_SURVEY_PROMPTS, Arrays.asList(UiHooks::hideSurveyPrompts, UiHooks::hideSponsoredPolls));
+        probes.put(Settings.HIDE_SAVE_TOASTS, Arrays.asList(PausedHooksTest::dropsSaveToast, UiHooksForTests::quietsSavedToast));
+        probes.put(Settings.ORIGINAL_IMAGES, Arrays.asList(UiHooks::originalImages, () -> {
+            Set<String> sizes = new HashSet<>();
+            UiHooks.imageSizes(sizes);
+            return !sizes.isEmpty();
+        }));
+        probes.put(Settings.SHOW_POSTED_DATE, Collections.singletonList(PausedHooksTest::addsPostedDate));
+        probes.put(Settings.DISABLE_UPDATE_NAG, Collections.singletonList(UiHooks::disableUpdateNag));
+        probes.put(Settings.FIX_PUSH_NOTIFICATIONS, Collections.singletonList(PushNotificationsTest::fixesACertificate));
+        return probes;
+    }
+
+    private static boolean withActivity(Function<Activity, Boolean> action) {
+        org.robolectric.android.controller.ActivityController<Activity> controller =
+                Robolectric.buildActivity(Activity.class).setup();
+        Utils.setActivity(controller.get());
+        try { return action.apply(controller.get()); }
+        finally {
+            Utils.setActivity(null);
+            controller.pause().stop().destroy();
+        }
+    }
+
+    /**
+     * The long-press button saves through Download pins, so it needs that switch on as well. When
+     * a test has it off, the probe turns it on for its own run and puts it back.
+     */
+    private static boolean addsLongPressDownload() {
+        boolean pins = Settings.DOWNLOAD_PINS.savedValue();
+        if (!pins) Settings.DOWNLOAD_PINS.save(true);
+        try {
+            return LongPressDownloadForTests.addsDownloadButton();
+        } finally {
+            if (!pins) Settings.DOWNLOAD_PINS.save(false);
+        }
+    }
+
+    /** Robolectric records the queued request without transferring data or opening a socket. */
+    private static boolean queuesPinDownload() {
+        return withActivity(activity -> queuedDownload(activity) != null);
+    }
+
+    /**
+     * Save in Pinterest's folder only moves where Download pins saves, so like the long-press button
+     * its probe turns that switch on for its own run. It answers whether the download it queued went
+     * to Pictures/100PINT/Pins.
+     */
+    private static boolean savesInPinterestsFolder() {
+        boolean pins = Settings.DOWNLOAD_PINS.savedValue();
+        if (!pins) Settings.DOWNLOAD_PINS.save(true);
+        try {
+            return withActivity(activity -> {
+                ShadowDownloadManager.ShadowRequest request = queuedDownload(activity);
+                Uri destination = request == null ? null : request.getDestination();
+                return destination != null && destination.equals(Uri.withAppendedPath(Uri.fromFile(
+                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)),
+                        "100PINT/Pins/" + destination.getLastPathSegment()));
+            });
+        } finally {
+            if (!pins) Settings.DOWNLOAD_PINS.save(false);
+        }
+    }
+
+    /**
+     * A network limit only narrows what Download pins queues, so its probe turns that switch on for its
+     * own run, like the folder's. It answers whether a download was queued and [limited] says it took the limit.
+     */
+    private static boolean queuesWithDownloadPins(Function<ShadowDownloadManager.ShadowRequest, Boolean> limited) {
+        boolean pins = Settings.DOWNLOAD_PINS.savedValue();
+        if (!pins) Settings.DOWNLOAD_PINS.save(true);
+        try {
+            return withActivity(activity -> {
+                ShadowDownloadManager.ShadowRequest request = queuedDownload(activity);
+                return request != null && limited.apply(request);
+            });
+        } finally {
+            if (!pins) Settings.DOWNLOAD_PINS.save(false);
+        }
+    }
+
+    /** Save pins you download and Download pins you save ride on Download pins, so their probe turns it on. */
+    private static boolean withDownloadPins(Probe probe) {
+        boolean pins = Settings.DOWNLOAD_PINS.savedValue();
+        if (!pins) Settings.DOWNLOAD_PINS.save(true);
+        try {
+            return probe.changedPinterest();
+        } finally {
+            if (!pins) Settings.DOWNLOAD_PINS.save(false);
+        }
+    }
+
+    /**
+     * Copy image and Share image ride on Download pins, so their probe turns that switch on for its own
+     * run. It answers whether the pin would get the row [action] adds.
+     */
+    private static boolean offersImageRow(String action) {
+        boolean pins = Settings.DOWNLOAD_PINS.savedValue();
+        if (!pins) Settings.DOWNLOAD_PINS.save(true);
+        try {
+            Class<?> media = Class.forName("app.hushpinterest.extension.pinterest.actions.PinMedia");
+            Method resolve = media.getDeclaredMethod("resolve", Object.class);
+            resolve.setAccessible(true);
+            Object resolved = resolve.invoke(null, PIN);
+            Class<?> row = Class.forName("app.hushpinterest.extension.pinterest.actions." + action);
+            Method offered = row.getDeclaredMethod("offered", resolved.getClass());
+            offered.setAccessible(true);
+            return (Boolean) offered.invoke(null, resolved);
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError(failure);
+        } finally {
+            if (!pins) Settings.DOWNLOAD_PINS.save(false);
+        }
+    }
+
+    /** Starts a pin download and returns the request it queued, or null when none was. */
+    private static ShadowDownloadManager.ShadowRequest queuedDownload(Activity activity) {
+        ShadowDownloadManager manager = Shadows.shadowOf((DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE));
+        int before = manager.getRequestCount();
+        try {
+            Method start = PinDownloads.class.getDeclaredMethod("start", Object.class, Context.class);
+            start.setAccessible(true);
+            boolean queued = (Boolean) start.invoke(null, PIN, activity);
+            Method await = Utils.class.getDeclaredMethod("awaitBackgroundTasksForTests");
+            await.setAccessible(true);
+            await.invoke(null);
+            boolean changed = manager.getRequestCount() != before;
+            assertEquals("download result must match a queued media request", queued, changed);
+            return changed ? Shadow.extract(manager.getRequest(manager.getRequestCount() - 1)) : null;
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError(failure);
+        }
+    }
+
+    private static boolean quietsSdkConnection() {
+        try {
+            URLConnection[] original = new URLConnection[1];
+            URL url = new URL(null, "https://example.com/sdk-events", new URLStreamHandler() {
+                @Override protected URLConnection openConnection(URL address) {
+                    return original[0] = new URLConnection(address) {
+                        @Override public void connect() {}
+                    };
+                }
+            });
+            URLConnection connection = Analytics.openConnection(url);
+            return original[0] == null && connection != null;
+        } catch (java.io.IOException failure) {
+            throw new AssertionError(failure);
+        }
+    }
+
+    private static boolean hidesNavigation(Tab tab) {
+        View view = new View(RuntimeEnvironment.getApplication());
+        view.setVisibility(View.INVISIBLE);
+        InterfaceControls.bindNavigation(view, tab);
+        return view.getVisibility() != View.INVISIBLE;
+    }
+
+    /** Home's greeting header row holding just the button [name], handed over the way its builder does. */
+    private static boolean hidesGreetingButton(String name) {
+        LinearLayout row = new LinearLayout(RuntimeEnvironment.getApplication());
+        View button = namedView(name);
+        row.addView(button);
+        InterfaceControls.greetingHeader(row);
+        return button.getVisibility() != View.INVISIBLE;
+    }
+
+    private static boolean hidesMenuItem(String resource) {
+        View row = new View(RuntimeEnvironment.getApplication());
+        row.setVisibility(View.INVISIBLE);
+        InterfaceControls.pinMenuItem(row, resource);
+        return row.getVisibility() != View.INVISIBLE;
+    }
+
+    /** Supplies a real header resource name without borrowing an ID from another application. */
+    /** A dark-mode bar whose tab row has Pinterest's gray fill turns black. */
+    private static boolean paintsBottomBarBlack() {
+        Context context = RuntimeEnvironment.getApplication();
+        Configuration night = new Configuration(context.getResources().getConfiguration());
+        night.uiMode = Configuration.UI_MODE_NIGHT_YES | (night.uiMode & ~Configuration.UI_MODE_NIGHT_MASK);
+        LinearLayout bar = new LinearLayout(context.createConfigurationContext(night));
+        LinearLayout tabs = new LinearLayout(bar.getContext());
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(0xFF33332E);
+        tabs.setBackground(fill);
+        bar.addView(tabs);
+        AmoledBlack.bottomBar(bar);
+        return fill.getColor().getDefaultColor() == Color.BLACK;
+    }
+
+    /** A dark-mode comments screen or pin menu, with one of the gray fills Pinterest's ids name: true when it turned black. */
+    private static boolean paintsSheetBlack(boolean comments) {
+        Context context = RuntimeEnvironment.getApplication();
+        Configuration night = new Configuration(context.getResources().getConfiguration());
+        night.uiMode = Configuration.UI_MODE_NIGHT_YES | (night.uiMode & ~Configuration.UI_MODE_NIGHT_MASK);
+        Context dark = context.createConfigurationContext(night);
+        Resources original = dark.getResources();
+        String named = comments ? "comment_bottom_bar" : "modal_container";
+        Resources resources = new Resources(dark.getAssets(), original.getDisplayMetrics(), original.getConfiguration()) {
+            @Override public int getIdentifier(String name, String type, String owner) { return named.equals(name) ? 1 : 0; }
+        };
+        LinearLayout sheet = new LinearLayout(dark) {
+            @Override public Resources getResources() { return resources; }
+        };
+        View holder = new View(dark);
+        holder.setId(1);
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(0xFF33332E);
+        holder.setBackground(fill);
+        sheet.addView(holder);
+        if (comments) AmoledBlack.comments(sheet);
+        else AmoledBlack.pinMenu(sheet);
+        return fill.getColor().getDefaultColor() == Color.BLACK;
+    }
+
+    /** A dark-mode See more card from a pin's menu, its gray shape under a ripple: true when it turned black. */
+    private static boolean paintsMenuCardBlack() {
+        Context context = RuntimeEnvironment.getApplication();
+        Configuration night = new Configuration(context.getResources().getConfiguration());
+        night.uiMode = Configuration.UI_MODE_NIGHT_YES | (night.uiMode & ~Configuration.UI_MODE_NIGHT_MASK);
+        LinearLayout card = new LinearLayout(context.createConfigurationContext(night));
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(0xFF494943);
+        card.setBackground(new RippleDrawable(ColorStateList.valueOf(Color.WHITE), fill, null));
+        AmoledBlack.pinMenuCard(card);
+        return ((GradientDrawable) ((RippleDrawable) card.getBackground()).getDrawable(0)).getColor().getDefaultColor() == Color.BLACK;
+    }
+
+    private static View namedView(String name) {
+        Context context = RuntimeEnvironment.getApplication();
+        Resources original = context.getResources();
+        Resources resources = new Resources(context.getAssets(), original.getDisplayMetrics(), original.getConfiguration()) {
+            @Override public String getResourceEntryName(int id) { return name; }
+        };
+        View view = new View(context) {
+            @Override public Resources getResources() { return resources; }
+        };
+        view.setId(1);
+        view.setVisibility(View.INVISIBLE);
+        return view;
+    }
+
+    /** Every switch the settings screen can show, read off the class so a new one can't hide. */
+    static List<BooleanSetting> settingsSwitches() {
+        List<BooleanSetting> switches = new ArrayList<>();
+        for (Field field : Settings.class.getDeclaredFields()) {
+            if (!Modifier.isStatic(field.getModifiers()) || field.getType() != BooleanSetting.class) continue;
+            try {
+                switches.add((BooleanSetting) field.get(null));
+            } catch (IllegalAccessException unreadable) {
+                throw new AssertionError(unreadable);
+            }
+        }
+        return switches;
+    }
+
+    private static Set<BooleanSetting> familySwitches() {
+        Set<BooleanSetting> switched = new HashSet<>();
+        for (PatchFamily family : PatchFamily.values()) {
+            switched.addAll(family.switches);
+        }
+        return switched;
+    }
+
+    /** Adds a line to [wrong] for every probe that didn't answer [changes]. */
+    private static void everyProbe(Map<BooleanSetting, List<Probe>> probes, boolean changes, String when,
+                                   List<String> wrong) {
+        for (Map.Entry<BooleanSetting, List<Probe>> entry : probes.entrySet()) {
+            for (int i = 0; i < entry.getValue().size(); i++) {
+                if (entry.getValue().get(i).changedPinterest() != changes) {
+                    wrong.add(entry.getKey().key + ", probe " + i + ", " + when
+                            + (changes ? ": left Pinterest alone" : ": still changed Pinterest"));
+                }
+            }
+        }
+    }
+
+    /** Adds a line to [wrong] for every entry probe that didn't answer [changes]. */
+    private static void everyEntryProbe(Map<BooleanSetting, Probe> probes, boolean changes, String when,
+                                        List<String> wrong) {
+        for (Map.Entry<BooleanSetting, Probe> entry : probes.entrySet()) {
+            if (entry.getValue().changedPinterest() != changes) {
+                wrong.add(entry.getKey().key + ", " + when + (changes ? ": left Pinterest alone" : ": still changed Pinterest"));
+            }
+        }
+    }
+
+    @Test
+    public void everyHookASwitchRunsTakesPinterestsOwnPathWhilePaused() {
+        for (BooleanSetting setting : settingsSwitches()) setting.save(true);
+        Map<BooleanSetting, List<Probe>> probes = probes();
+        assertEquals("every family's switch needs a probe here", familySwitches(), probes.keySet());
+        Map<BooleanSetting, Probe> entry = entryProbes();
+        assertEquals("every switch of the settings entry needs a probe here",
+                new HashSet<>(PatchFamily.ENTRY_SWITCHES), entry.keySet());
+
+        // Every hook is asked every time, so one run names every hook that broke the promise.
+        List<String> wrong = new ArrayList<>();
+        everyProbe(probes, true, "running", wrong);
+        everyEntryProbe(entry, true, "running", wrong);
+
+        for (HushPinterestPause.Reason why : new HushPinterestPause.Reason[]{
+                HushPinterestPause.Reason.SWITCH, HushPinterestPause.Reason.CRASH_LOOP,
+                HushPinterestPause.Reason.MARKER_FILE}) {
+            PauseForTests.pause(why);
+            everyProbe(probes, false, "paused by " + why, wrong);
+            everyEntryProbe(entry, false, "paused by " + why, wrong);
+        }
+
+        PauseForTests.resume();
+        everyProbe(probes, true, "running again", wrong);
+        everyEntryProbe(entry, true, "running again", wrong);
+        assertEquals(Collections.emptyList(), wrong);
+    }
+
+    /** With its switch off, each hook leaves Pinterest alone too, so a probe can't pass by luck. */
+    @Test
+    public void everyHookLeavesPinterestAloneWithItsSwitchOff() {
+        for (BooleanSetting setting : settingsSwitches()) setting.save(false);
+        List<String> wrong = new ArrayList<>();
+        everyProbe(probes(), false, "switched off", wrong);
+        everyEntryProbe(entryProbes(), false, "switched off", wrong);
+        assertEquals(Collections.emptyList(), wrong);
+    }
+
+    @Test
+    public void eachHookReadsItsOwnSwitchWhenEveryOtherSwitchIsOff() {
+        for (BooleanSetting setting : settingsSwitches()) setting.save(false);
+        Map<BooleanSetting, List<Probe>> probes = probes();
+        assertEquals("every family's switch needs a probe here", familySwitches(), probes.keySet());
+        List<String> wrong = new ArrayList<>();
+        for (Map.Entry<BooleanSetting, List<Probe>> entry : probes.entrySet()) {
+            entry.getKey().save(true);
+            everyProbe(Collections.singletonMap(entry.getKey(), entry.getValue()), true, "its switch alone is on", wrong);
+            entry.getKey().save(false);
+        }
+        assertEquals(Collections.emptyList(), wrong);
+    }
+
+    /**
+     * Pinterest can call a hook before its application's onCreate hands HushPinterest the context,
+     * from a thread it starts early, and again while setContext is still deciding whether this
+     * start runs paused. Until both are done, every hook takes Pinterest's own path whatever is
+     * saved (see Utils.settingsReady). This JVM's Setting class loaded with a context, so a hook
+     * that reads its switch anyway answers on here and is named.
+     */
+    @Test
+    public void untilTheSettingsAreReadyEveryHookTakesPinterestsOwnPath() {
+        for (BooleanSetting setting : settingsSwitches()) setting.save(true);
+        Map<BooleanSetting, List<Probe>> probes = probes();
+        assertEquals("every family's switch needs a probe here", familySwitches(), probes.keySet());
+        Map<BooleanSetting, Probe> entry = entryProbes();
+
+        List<String> wrong = new ArrayList<>();
+        SettingsContextRule.withoutContext(() -> {
+            everyProbe(probes, false, "before the context is set", wrong);
+            everyEntryProbe(entry, false, "before the context is set", wrong);
+        });
+        // Safe mode on, as after three crashed starts: the context is set and the pause undecided.
+        BaseSettings.SAFE_MODE.save(true);
+        try {
+            SettingsContextRule.beforeThePauseIsDecided(() -> {
+                everyProbe(probes, false, "before the pause is decided", wrong);
+                everyEntryProbe(entry, false, "before the pause is decided", wrong);
+            });
+        } finally {
+            BaseSettings.SAFE_MODE.resetToDefault();
+        }
+        everyProbe(probes, true, "once they're ready", wrong);
+        everyEntryProbe(entry, true, "once they're ready", wrong);
+        assertEquals(Collections.emptyList(), wrong);
+    }
+
+    @Test
+    public void pausedEverySwitchAnswersOffAndKeepsWhatWasSaved() {
+        List<BooleanSetting> switches = settingsSwitches();
+        assertFalse("found no switches to check", switches.isEmpty());
+        for (BooleanSetting setting : switches) setting.save(true);
+
+        PauseForTests.pause(HushPinterestPause.Reason.SWITCH);
+        for (BooleanSetting setting : switches) {
+            assertFalse(setting.key + " answered on while paused", setting.get());
+            assertTrue(setting.key + " lost what was saved", setting.savedValue());
+        }
+
+        PauseForTests.resume();
+        for (BooleanSetting setting : switches) {
+            assertTrue(setting.key + " stayed off after the pause ended", setting.get());
+        }
+    }
+
+    /**
+     * The Pause row and the paused card say Debug logging keeps working, which is how a paused
+     * start gets logged for a report.
+     */
+    @Test
+    public void debugLoggingKeepsWorkingWhilePaused() {
+        BaseSettings.DEBUG.save(true);
+        try {
+            for (HushPinterestPause.Reason why : HushPinterestPause.Reason.values()) {
+                if (why == HushPinterestPause.Reason.NONE) continue;
+                PauseForTests.pause(why);
+                assertTrue("Debug logging answered off while paused by " + why, BaseSettings.DEBUG.get());
+            }
+        } finally {
+            BaseSettings.DEBUG.resetToDefault();
+        }
+    }
+}
